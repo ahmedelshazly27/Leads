@@ -29,9 +29,24 @@ Read README.md, ARCHITECTURE.md, STYLE_SYNTHESIS.md, GRAPHICS_AND_STOCK.md and R
 ## Update 2026-11-28 (first Mac session)
 - Setup works on this Mac (Apple Silicon, Homebrew FFmpeg 8 without drawtext/zscale/libass: tests that need them skip).
 - **Afghanistan trip (2-7 Oct 2026) is edited**: `data/projects/Afghanistan Oct 2026/` (not committed).
-  140 Osmo Pocket clips ingested from the DJI .LRF proxies extracted from the zips in
-  `~/Desktop/Projects/AI Travel Film Director/Footage/Afghanistan Oct 2026/` (4K originals: same zips, and on the T7
-  drive; run `tfd relink` when T7 is plugged in). 81 clips are D-Log2, 59 Rec.709; the grade converts per clip.
+  140 Osmo Pocket clips, analysed through the DJI .LRF proxies kept on the laptop in `data/proxies/` (fast, small).
+  81 clips are D-Log2, 59 Rec.709; the grade converts per clip.
+
+## Footage location (since 2026-11-28): the T7 drive
+- **The 4K originals live only on the T7 drive; it must be plugged in for any 4K work** (shorts, final renders,
+  OTIO/FCPXML relinks). The laptop zips in `~/Desktop/Projects/AI Travel Film Director/Footage/` were deleted after a
+  checksum check. Unzipped originals:
+  - `/Volumes/T7/Footage/Afghanistan Oct 2026/Osmo Pocket - card A (2-6 Oct)/` (165 files, 2-6 Oct)
+  - `/Volumes/T7/Footage/Afghanistan Oct 2026/Osmo Pocket - card B (6-7 Oct)/` (116 files, 6-7 Oct)
+  - `/Volumes/T7/Footage/Afghanistan Oct 2026/DJI Mimo app exports (3 Oct)/`
+  - `/Volumes/T7/Footage/Afghanistan Oct 2026/Osmo Pocket camera metadata (MISC)/`
+- Do NOT read from or rely on `/Volumes/T7/Footage/.../Zipped backups/` (a duplicate the user may delete).
+  The `Osmo 7-9` folder on the T7 was not part of the relink instructions; ask before using it.
+- Read 4K straight from the T7; don't copy footage onto the laptop unless a step genuinely needs it (disk is ~95% full).
+- The project is relinked: every clip in footage.json/plan.json has `original_path` on the T7 (140/140, 2026-11-28;
+  pre-relink copies: footage.pre_t7.json, plan.pre_t7.json). Re-run after moving files:
+  `tfd relink "data/projects/Afghanistan Oct 2026" "<card A>" "<card B>" "<Mimo exports>" "<MISC>"`.
+- Shorts specs (`<project>/shorts/*.json`) reference T7 paths directly.
   Director's cut 14:57, 84 shots, cold open + 5 day chapters, joe-teal look, burned-in subtitles, SRT, OTIO/FCPXML in
   `timelines/`, preview in `renders/preview.mp4`. Every on-screen place name is cited in `trip_notes.md` (draft for
   the user to confirm). Open items: no music yet (user must supply a licensed track), the user should watch the
