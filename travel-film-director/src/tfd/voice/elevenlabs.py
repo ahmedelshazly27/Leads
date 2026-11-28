@@ -12,7 +12,7 @@ from pathlib import Path
 import requests
 
 API = "https://api.elevenlabs.io/v1"
-MODEL = "eleven_multilingual_v2"
+MODEL = "eleven_v4"          # Eleven v4: expressive, reads [audio tags] such as [excited] or [whispers] for tone
 TIMEOUT = 180
 
 
@@ -39,7 +39,7 @@ def clone_voice(name: str, samples: list[Path], description: str = "") -> str:
 
 def speak(voice_id: str, text: str, out: Path, stability: float = 0.45, similarity: float = 0.85,
           style: float = 0.25) -> Path:
-    """Synthesise `text` (Egyptian Arabic works with the multilingual model) to an mp3 file."""
+    """Synthesise `text` to an mp3. With Eleven v4, bracketed audio tags in the text ([calm], [excited]) set the tone."""
     body = {"text": text, "model_id": MODEL,
             "voice_settings": {"stability": stability, "similarity_boost": similarity, "style": style,
                                "use_speaker_boost": True}}
@@ -62,3 +62,33 @@ def ensure_voice(project: Path, name: str = "my-voice") -> str:
     vid = clone_voice(name, samples, "the creator's own voice, Egyptian Arabic")
     meta.write_text(json.dumps({"voice_id": vid, "samples": [p.name for p in samples]}, indent=1))
     return vid
+
+
+def _duration(path: Path) -> float:
+    import subprocess
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out.strip())
+
+
+def voice_track(voice_id: str, lines: list[tuple[float, str]], out: Path, gap: float = 0.15) -> list[dict]:
+    """One line per caption: each line is synthesised on its own (so v4 tags set its tone) and placed at its start
+    time; a line that would overlap the previous one is pushed later. Returns the actual placements."""
+    import subprocess
+    parts, placed, t_free = [], [], 0.0
+    for k, (start, text) in enumerate(lines):
+        mp3 = out.parent / f"{out.stem}_{k:02d}.mp3"
+        if not mp3.exists():
+            speak(voice_id, text, mp3)
+        at = max(start, t_free)
+        d = _duration(mp3)
+        placed.append({"line": k, "start": round(at, 2), "end": round(at + d, 2), "text": text})
+        parts.append((mp3, at))
+        t_free = at + d + gap
+    inputs = [a for p, _ in parts for a in ("-i", str(p))]
+    chains = "".join(f"[{i}:a]adelay={int(at * 1000)}:all=1[a{i}];" for i, (_, at) in enumerate(parts))
+    mix = "".join(f"[a{i}]" for i in range(len(parts))) + f"amix=inputs={len(parts)}:normalize=0"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", chains + mix,
+                    "-ar", "48000", str(out)], check=True)
+    (out.with_suffix(".json")).write_text(json.dumps(placed, ensure_ascii=False, indent=1))
+    return placed

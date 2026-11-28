@@ -104,10 +104,10 @@ CREAM = (250, 228, 161, 255)            # Joe Hattab's subtitle colour, sampled 
 STYLES = {
     # Joe Hattab: English on top (Helvetica Neue Bold), Arabic below (SF Arabic Bold), cream, soft shadow
     "joe": {"order": ("en", "ar"), "en": (HELV_NEUE, 1, None), "ar": (ARABIC_FONT, 0, "Bold"), "fill": CREAM,
-            "size": 0.029, "y": 0.62, "gap": 0.40},
+            "size": 0.023, "y": 0.745, "gap": 0.36},
     # Omar Farooq: Arabic on top (SF Arabic Semibold), English below (Helvetica), warm white, soft shadow
     "omar": {"order": ("ar", "en"), "en": (HELV, 0, None), "ar": (ARABIC_FONT, 0, "Semibold"),
-             "fill": (255, 246, 226, 255), "size": 0.027, "y": 0.60, "gap": 0.36},
+             "fill": (255, 246, 226, 255), "size": 0.022, "y": 0.735, "gap": 0.34},
 }
 
 
@@ -129,7 +129,7 @@ def _soft_shadow(img: Image.Image, draw_fn, radius: float, alpha: int, dy: int) 
     return Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(radius)))
 
 
-def bilingual_layer(ar: str, en: str, width: int, height: int, style: str = "joe") -> Image.Image:
+def bilingual_layer(ar: str, en: str, width: int, height: int, style: str = "joe", y: float | None = None) -> Image.Image:
     """Two-line subtitle (Arabic + English) in the reference creator's own type, colour, order and position."""
     st = STYLES[style]
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -146,7 +146,7 @@ def bilingual_layer(ar: str, en: str, width: int, height: int, style: str = "joe
         return f
 
     fonts = [fit(t, spec, d) for t, spec, d in lines]
-    y = height * st["y"]
+    y = height * (st["y"] if y is None else y)
     placed = []
     for (t, _, d), f in zip(lines, fonts):
         w = probe.textlength(t, font=f, direction=d)
@@ -178,7 +178,7 @@ def hook_box_layer(text: str, width: int, height: int, emoji: str = "") -> Image
     same SF Arabic as the subtitles so both production sets look like one brand. Emoji sits at the line end."""
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    size = int(height * 0.034)
+    size = int(height * 0.030)
     f = _sfont((ARABIC_FONT, 0, "Bold"), size)
     em = _emoji(emoji, int(size * 1.05)) if emoji else None
     extra = (em.width + size * 0.25) if em else 0

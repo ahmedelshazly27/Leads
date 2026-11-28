@@ -25,6 +25,7 @@ import numpy as np
 from ..editing import shotgrade as sg
 from ..editing import djigrade as dg
 from ..editing import look as lk
+from ..editing.hdr import hlg_to_sdr
 from .captions import Caption, bilingual_layer, caption_layer, composite, hook_box_layer, title_layer
 
 LOOKS_DIR = Path(__file__).resolve().parents[3] / "data" / "assets" / "looks"
@@ -32,6 +33,7 @@ LOOKS_DIR = Path(__file__).resolve().parents[3] / "data" / "assets" / "looks"
 W, H, FPS = 1080, 1920, 25
 STAT_STEP = 0.5          # seconds between grade measurements
 AUDIO_FADE = 0.012
+HDR_EXPOSURE = 0.55     # iPhone HLG: reference white lands at a calm SDR level, highlights roll off
 
 
 def _ffmpeg() -> str:
@@ -42,10 +44,14 @@ def _ffmpeg() -> str:
 
 
 def _probe(path: str) -> tuple[int, int]:
-    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-                          "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout
-    w, h = out.strip().split(",")[:2]
-    return int(w), int(h)
+    """Displayed (width, height): phone clips store a 90-degree rotation that FFmpeg applies on decode."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=width,height:stream_side_data=rotation", "-of", "json", path],
+                         capture_output=True, text=True, check=True).stdout
+    st = json.loads(out)["streams"][0]
+    rot = next((abs(int(d.get("rotation", 0))) for d in st.get("side_data_list", []) if "rotation" in d), 0)
+    w, h = int(st["width"]), int(st["height"])
+    return (h, w) if rot % 180 == 90 else (w, h)
 
 
 def _sample(path: str, t0: float, t1: float, step: float) -> list[tuple[float, np.ndarray]]:
@@ -94,6 +100,8 @@ def _plan_segment(seg: dict) -> dict:
     """Measure the segment: framing and time-varying grade statistics (on the 9:16 region actually shown)."""
     src = seg.get("proxy") or seg["pic"]
     samples = _sample(src, seg["in"], seg["out"], STAT_STEP)
+    if seg.get("hdr"):
+        samples = [(t, hlg_to_sdr(f, seg.get("exposure", HDR_EXPOSURE))) for t, f in samples]
     track = [seg["x"]] * len(samples) if "x" in seg else face_track([f for _, f in samples])
     cx = float(np.median(track)) if track else 0.5
     stats, times, crops = [], [], []
@@ -126,8 +134,9 @@ def _decode(seg: dict, plan: dict):
     bx = int(np.clip((lo + hi) / 2 - band_w / 2, 0, sw - band_w)) // 2 * 2
     out_w = int(round(band_w * H / sh / 2)) * 2
     dur = seg["out"] - seg["in"]
+    matrix = ":in_color_matrix=bt2020" if seg.get("hdr") else ""
     cmd = [_ffmpeg(), "-loglevel", "error", "-ss", f"{seg['in']:.3f}", "-t", f"{dur:.3f}", "-i", seg["pic"],
-           "-vf", f"crop={band_w}:{sh}:{bx}:0,scale={out_w}:{H}:flags=lanczos,fps={FPS}", "-pix_fmt", "rgb48le",
+           "-vf", f"crop={band_w}:{sh}:{bx}:0,scale={out_w}:{H}:flags=lanczos{matrix},fps={FPS}", "-pix_fmt", "rgb48le",
            "-f", "rawvideo", "-"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     size = out_w * H * 3 * 2
@@ -154,14 +163,24 @@ def _zoom(frame: np.ndarray, z: float) -> np.ndarray:
     return cv2.resize(frame[y0:y0 + ch, x0:x0 + cw], (w, h), interpolation=cv2.INTER_CUBIC)
 
 
-def _segment_audio(seg: dict, out: Path) -> None:
+def _segment_audio(seg: dict, out: Path, bed_db: float = 0.0) -> None:
     src = seg.get("aud", seg["pic"])
     a0 = seg.get("aud_in", seg["in"])
     dur = seg["out"] - seg["in"]
-    gain = seg.get("gain_db", 0.0)
+    if seg.get("mute") or not _has_audio(src):
+        subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                        "-t", f"{dur:.3f}", str(out)], check=True)
+        return
+    gain = seg.get("gain_db", 0.0) + bed_db
     af = (f"volume={gain}dB,afade=t=in:d={AUDIO_FADE},afade=t=out:st={max(0, dur - AUDIO_FADE):.3f}:d={AUDIO_FADE}")
     subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", "-ss", f"{a0:.3f}", "-t", f"{dur:.3f}", "-i", src,
                     "-vn", "-ac", "2", "-ar", "48000", "-af", af, str(out)], check=True)
+
+
+def _has_audio(path: str) -> bool:
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                          "-of", "csv=p=0", path], capture_output=True, text=True).stdout
+    return bool(out.strip())
 
 
 def _captions(seg: dict, offset: float) -> list[Caption]:
@@ -206,16 +225,26 @@ def render_short(spec_path: Path, project: Path) -> Path:
                       else title_layer(hook["text"], W, H))
     rng = np.random.default_rng(7)
     cap_cache: dict = {}
+    reel_caps = [(Caption(c[0], c[1], c[2]), c[3] if len(c) > 3 else "") for c in spec.get("captions", [])]
+    tov = spec.get("title_overlay") or {}
+    title_ov = bilingual_layer(tov.get("ar", ""), tov.get("en", ""), W, H, style, y=tov.get("y", 0.17)) if tov else None
+    cta = spec.get("cta") or {}
+    cta_layer = bilingual_layer(cta.get("ar", ""), cta.get("en", ""), W, H, style, y=cta.get("y", 0.80)) if cta else None
+    bed_db = spec.get("bed_db", 0.0) if spec.get("voiceover") else 0.0
     t_local, wavs, report = 0.0, [], []
     for k, (seg, plan) in enumerate(zip(segs, plans)):
         kind, log = seg.get("kind", "day"), seg.get("log", True)
-        caps = _captions(seg, t_local)
+        caps = _captions(seg, t_local) + reel_caps
         z0, z1 = seg.get("zoom", [1.0, 1.0])
         dur = seg["out"] - seg["in"]
         for i, frame in enumerate(_decode(seg, plan)):
             ts = seg["in"] + i / FPS
             st = sg.interpolate(plan["stats"], plan["times"], ts)
-            if base is not None and log:
+            if seg.get("hdr") or seg.get("sdr"):
+                # phone / already-Rec.709 footage: no log decode, just the reel's finishing look
+                sdr = hlg_to_sdr(frame, seg.get("exposure", HDR_EXPOSURE)) if seg.get("hdr") else frame
+                img = _zoom(dg.finish(sdr, rng), z0 + (z1 - z0) * (i / max(1, dur * FPS - 1)))
+            elif base is not None and log:
                 um = float(np.interp(ts, plan["times"], plan["unclipped"])) if len(plan["times"]) > 1 else plan["unclipped"][0]
                 a_log, target = (st.face, dg.FACE_TARGET) if st.face is not None else (um, dg.SCENE_TARGET)
                 img = dg.grade(frame, base, a_log, target, st.clipped, st.cast, rng)
@@ -231,6 +260,10 @@ def render_short(spec_path: Path, project: Path) -> Path:
             now = t_local + i / FPS
             if hook_layer is not None and now < hook.get("until", 3.0):
                 img = composite(img, hook_layer)
+            if title_ov is not None and now < tov.get("until", 9.0):
+                img = composite(img, title_ov)
+            if cta_layer is not None and cta.get("start", 1e9) <= now < cta.get("end", 1e9):
+                img = composite(img, cta_layer)
             cur = next(((c, en) for c, en in caps if c.start <= now < c.end), None)
             if cur is not None:
                 c, en = cur
@@ -243,7 +276,7 @@ def render_short(spec_path: Path, project: Path) -> Path:
                     img = composite(img, caption_layer(c, now, W, H))
             enc.stdin.write((img * 255 + 0.5).astype(np.uint8).tobytes())
         wav = tmp / f"a{k:02d}.wav"
-        _segment_audio(seg, wav)
+        _segment_audio(seg, wav, bed_db)
         wavs.append(wav)
         report.append({"segment": k, "framing_x": round(plan["cx"], 3), "chroma_gain": round(plan["gain"], 2),
                        "face_anchor": [None if s.face is None else round(s.face, 3) for s in plan["stats"]][:6]})
@@ -265,8 +298,17 @@ def render_short(spec_path: Path, project: Path) -> Path:
     lst = tmp / "a.txt"
     lst.write_text("".join(f"file '{w}'\n" for w in wavs))
     audio = tmp / "audio.wav"
-    subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", str(audio)], check=True)
+    vo = spec.get("voiceover")
+    if vo:
+        # natural sound as a low bed under the voice-over, then one loudness pass on the mix
+        subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+                        "-i", str(project / vo["file"]), "-filter_complex",
+                        f"[1:a]adelay={int(vo.get('start', 0.0) * 1000)}:all=1,volume={vo.get('gain_db', 0.0)}dB[v];"
+                        "[0:a][v]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9",
+                        "-ar", "48000", str(audio)], check=True)
+    else:
+        subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+                        "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", str(audio)], check=True)
     subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", "-i", str(video), "-i", str(audio), "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
     (out.with_suffix(".grade.json")).write_text(json.dumps(report, indent=1))
