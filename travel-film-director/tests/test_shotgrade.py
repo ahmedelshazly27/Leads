@@ -63,3 +63,23 @@ def test_title_and_composite():
     frame = np.zeros((960, 540, 3), np.float32)
     out = composite(frame, layer)
     assert out.max() > 0.9 and out[900, 10].max() == 0
+
+
+def test_dji_grade_tames_blown_shots(tmp_path):
+    from tfd.editing import djigrade as dg
+    n = 9
+    g = np.linspace(0, 1, n, dtype=np.float32)
+    r, gg, b = np.meshgrid(g, g, g, indexing="ij")
+    ident = np.stack([r, gg, b], -1)
+    cube = tmp_path / "id.cube"
+    rows = ident.transpose(2, 1, 0, 3).reshape(-1, 3)   # red fastest, as .cube files store it
+    cube.write_text(f"LUT_3D_SIZE {n}\n" + "".join(f"{v[0]} {v[1]} {v[2]}\n" for v in rows))
+    lut = dg.load_cube(cube)
+    assert np.allclose(lut[2, 5, 7], [g[2], g[5], g[7]])
+    base = dg.Base(lut)
+    blown = np.full((40, 40, 3), dg.CLIP, np.float32)
+    blown[20:, :] = 0.70
+    out = dg.premap(blown, base, 0.70, dg.SCENE_TARGET, 0.5, (0.0, 0.0, 0.0))
+    # the clipped sky no longer reaches white, and the scene sits at the target level
+    assert out[0, 0].mean() < 0.86 and abs(out[30, 30].mean() - dg.SCENE_TARGET) < 0.02
+    assert dg.highlight_for(0.5) < dg.highlight_for(0.0)

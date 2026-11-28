@@ -94,3 +94,107 @@ def composite(frame: np.ndarray, layer: Image.Image) -> np.ndarray:
     arr = np.asarray(layer, np.float32) / 255.0
     a = arr[..., 3:4]
     return frame * (1 - a) + arr[..., :3] * a
+
+
+# ---- bilingual subtitles (main reels) and hook box (trial reels), measured from the references -------------------
+HELV_NEUE, HELV = "/System/Library/Fonts/HelveticaNeue.ttc", "/System/Library/Fonts/Helvetica.ttc"
+EMOJI_FONT = "/System/Library/Fonts/Apple Color Emoji.ttc"
+CREAM = (250, 228, 161, 255)            # Joe Hattab's subtitle colour, sampled from his reel
+
+STYLES = {
+    # Joe Hattab: English on top (Helvetica Neue Bold), Arabic below (SF Arabic Bold), cream, soft shadow
+    "joe": {"order": ("en", "ar"), "en": (HELV_NEUE, 1, None), "ar": (ARABIC_FONT, 0, "Bold"), "fill": CREAM,
+            "size": 0.029, "y": 0.62, "gap": 0.40},
+    # Omar Farooq: Arabic on top (SF Arabic Semibold), English below (Helvetica), warm white, soft shadow
+    "omar": {"order": ("ar", "en"), "en": (HELV, 0, None), "ar": (ARABIC_FONT, 0, "Semibold"),
+             "fill": (255, 246, 226, 255), "size": 0.027, "y": 0.60, "gap": 0.36},
+}
+
+
+def _sfont(spec: tuple, size: int) -> ImageFont.FreeTypeFont:
+    path, index, var = spec
+    f = ImageFont.truetype(path, size, index=index)
+    if var:
+        try:
+            f.set_variation_by_name(var)
+        except (OSError, ValueError):
+            pass
+    return f
+
+
+def _soft_shadow(img: Image.Image, draw_fn, radius: float, alpha: int, dy: int) -> Image.Image:
+    from PIL import ImageFilter
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw_fn(ImageDraw.Draw(sh), (0, 0, 0, alpha), dy)
+    return Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(radius)))
+
+
+def bilingual_layer(ar: str, en: str, width: int, height: int, style: str = "joe") -> Image.Image:
+    """Two-line subtitle (Arabic + English) in the reference creator's own type, colour, order and position."""
+    st = STYLES[style]
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    probe = ImageDraw.Draw(img)
+    size = int(height * st["size"])
+    lines = [(t, st[k], "rtl" if k == "ar" else None) for k, t in ((k, ar if k == "ar" else en) for k in st["order"]) if t]
+
+    def fit(text, spec, direction):
+        s = int(size * (1.12 if direction else 1.0))   # Arabic reads smaller at the same point size
+        f = _sfont(spec, s)
+        while s > 16 and probe.textlength(text, font=f, direction=direction) > width * 0.86:
+            s -= 2
+            f = _sfont(spec, s)
+        return f
+
+    fonts = [fit(t, spec, d) for t, spec, d in lines]
+    y = height * st["y"]
+    placed = []
+    for (t, _, d), f in zip(lines, fonts):
+        w = probe.textlength(t, font=f, direction=d)
+        placed.append(((width - w) / 2, y, t, f, d))
+        y += f.size * (1 + st["gap"])
+
+    def draw(dd, fill, dy):
+        for x, yy, t, f, d in placed:
+            dd.text((x, yy + dy), t, font=f, fill=fill, direction=d)
+
+    img = _soft_shadow(img, draw, radius=size * 0.18, alpha=240, dy=max(1, size // 18))
+    img = _soft_shadow(img, draw, radius=size * 0.55, alpha=170, dy=0)
+    img = _soft_shadow(img, draw, radius=size * 1.4, alpha=120, dy=0)   # wide soft dim: readable over bright sky
+    draw(ImageDraw.Draw(img), st["fill"], 0)
+    return img
+
+
+def _emoji(char: str, px: int) -> Image.Image:
+    f = ImageFont.truetype(EMOJI_FONT, 160)          # bitmap emoji only exist at fixed sizes
+    tile = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
+    ImageDraw.Draw(tile).text((10, 10), char, font=f, embedded_color=True)
+    bbox = tile.getbbox() or (0, 0, 200, 200)
+    tile = tile.crop(bbox)
+    return tile.resize((int(px * tile.width / tile.height), px), Image.LANCZOS)
+
+
+def hook_box_layer(text: str, width: int, height: int, emoji: str = "") -> Image.Image:
+    """Trial-reel hook: white bold Arabic on a black rounded box near the top (Ahmed El Badawy's grammar), set in the
+    same SF Arabic as the subtitles so both production sets look like one brand. Emoji sits at the line end."""
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    size = int(height * 0.034)
+    f = _sfont((ARABIC_FONT, 0, "Bold"), size)
+    em = _emoji(emoji, int(size * 1.05)) if emoji else None
+    extra = (em.width + size * 0.25) if em else 0
+    while size > 18 and d.textlength(text, font=f, direction="rtl") + extra > width * 0.80:
+        size -= 2
+        f = _sfont((ARABIC_FONT, 0, "Bold"), size)
+        em = _emoji(emoji, int(size * 1.05)) if emoji else None
+        extra = (em.width + size * 0.25) if em else 0
+    tw = d.textlength(text, font=f, direction="rtl") + extra
+    pad_x, pad_y = size * 0.55, size * 0.42
+    box_w, box_h = tw + 2 * pad_x, size * 1.25 + 2 * pad_y
+    x0, y0 = (width - box_w) / 2, height * 0.165
+    d.rounded_rectangle((x0, y0, x0 + box_w, y0 + box_h), radius=size * 0.32, fill=(0, 0, 0, 235))
+    tx = x0 + pad_x + extra
+    ty = y0 + pad_y - size * 0.12
+    d.text((tx, ty), text, font=f, fill=(255, 255, 255, 255), direction="rtl")
+    if em:
+        img.alpha_composite(em, (int(x0 + pad_x), int(y0 + (box_h - em.height) / 2)))
+    return img

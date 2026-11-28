@@ -23,7 +23,11 @@ import cv2
 import numpy as np
 
 from ..editing import shotgrade as sg
-from .captions import Caption, caption_layer, composite, title_layer
+from ..editing import djigrade as dg
+from ..editing import look as lk
+from .captions import Caption, bilingual_layer, caption_layer, composite, hook_box_layer, title_layer
+
+LOOKS_DIR = Path(__file__).resolve().parents[3] / "data" / "assets" / "looks"
 
 W, H, FPS = 1080, 1920, 25
 STAT_STEP = 0.5          # seconds between grade measurements
@@ -102,10 +106,14 @@ def _plan_segment(seg: dict) -> dict:
         stats.append(sg.measure(crop))
         times.append(t)
     stats = sg.smooth(stats)
+    um = [dg.anchor(c, None)[0] for c in crops]
+    if len(um) > 2:
+        k = np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2)
+        um = list(np.convolve(np.pad(um, 6, mode="edge"), k / k.sum(), mode="valid"))
     mid = len(crops) // 2
     gain = float(np.median([sg.chroma_gain(c, s, seg.get("kind", "day"), seg.get("log", True))
                             for c, s in zip(crops[::2] or crops, stats[::2] or stats)])) if crops else 1.5
-    return {"cx": cx, "track": track, "stats": stats, "times": times, "gain": gain, "probe": crops[mid] if crops else None}
+    return {"cx": cx, "track": track, "crops": crops, "stats": stats, "unclipped": um, "times": times, "gain": gain, "probe": crops[mid] if crops else None}
 
 
 def _decode(seg: dict, plan: dict):
@@ -121,7 +129,7 @@ def _decode(seg: dict, plan: dict):
     cmd = [_ffmpeg(), "-loglevel", "error", "-ss", f"{seg['in']:.3f}", "-t", f"{dur:.3f}", "-i", seg["pic"],
            "-vf", f"crop={band_w}:{sh}:{bx}:0,scale={out_w}:{H}:flags=lanczos,fps={FPS}", "-pix_fmt", "rgb48le",
            "-f", "rawvideo", "-"]
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     size = out_w * H * 3 * 2
     scale = H / sh
     for i in range(int(round(dur * FPS))):
@@ -159,7 +167,21 @@ def _segment_audio(seg: dict, out: Path) -> None:
 def _captions(seg: dict, offset: float) -> list[Caption]:
     """Caption times are in the sound clip's seconds; convert to short-local time."""
     a0 = seg.get("aud_in", seg["in"])
-    return [Caption(offset + s - a0, offset + e - a0, txt) for s, e, txt in seg.get("captions", [])]
+    out = []
+    for c in seg.get("captions", []):
+        s, e, ar = c[0], c[1], c[2]
+        out.append((Caption(offset + s - a0, offset + e - a0, ar), c[3] if len(c) > 3 else ""))
+    return out
+
+
+def _look_lut(plans: list[dict], segs: list[dict], look: dict) -> np.ndarray:
+    """One look LUT for the whole reel, from the reel's own balanced (primary-graded) statistics."""
+    px = []
+    for plan, seg in zip(plans, segs):
+        for crop, st in zip(plan["crops"][::2], plan["stats"][::2]):
+            g = sg.grade(crop, st, seg.get("kind", "day"), plan["gain"], seg.get("log", True))
+            px.append(g[::4, ::4].reshape(-1, 3))
+    return lk.build_look_lut(np.concatenate(px), look)
 
 
 def render_short(spec_path: Path, project: Path) -> Path:
@@ -168,15 +190,24 @@ def render_short(spec_path: Path, project: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="tfd_short_"))
     video = tmp / "video.mp4"
+    segs = spec["segments"]
+    plans = [_plan_segment(seg) for seg in segs]
+    base = dg.Base(dg.load_cube(project / spec["base_lut"])) if spec.get("base_lut") else None
+    look = lk.load_look(LOOKS_DIR / f"{spec['look']}.json") if spec.get("look") and base is None else None
+    lut = _look_lut(plans, segs, look) if look else None
+    style = spec.get("caption_style", "pop")
     enc = subprocess.Popen([_ffmpeg(), "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium",
                             "-crf", "15", "-pix_fmt", "yuv420p", str(video)], stdin=subprocess.PIPE)
     hook = spec.get("hook") or {}
-    hook_layer = title_layer(hook["text"], W, H) if hook.get("text") else None
+    hook_layer = None
+    if hook.get("text"):
+        hook_layer = (hook_box_layer(hook["text"], W, H, hook.get("emoji", "")) if hook.get("box")
+                      else title_layer(hook["text"], W, H))
     rng = np.random.default_rng(7)
+    cap_cache: dict = {}
     t_local, wavs, report = 0.0, [], []
-    for k, seg in enumerate(spec["segments"]):
-        plan = _plan_segment(seg)
+    for k, (seg, plan) in enumerate(zip(segs, plans)):
         kind, log = seg.get("kind", "day"), seg.get("log", True)
         caps = _captions(seg, t_local)
         z0, z1 = seg.get("zoom", [1.0, 1.0])
@@ -184,15 +215,32 @@ def render_short(spec_path: Path, project: Path) -> Path:
         for i, frame in enumerate(_decode(seg, plan)):
             ts = seg["in"] + i / FPS
             st = sg.interpolate(plan["stats"], plan["times"], ts)
-            img = sg.grade(frame, st, kind, plan["gain"], log)
-            img = _zoom(img, z0 + (z1 - z0) * (i / max(1, dur * FPS - 1)))
-            img = np.clip(img + rng.normal(0, 0.006, img.shape[:2])[..., None].astype(np.float32), 0, 1)  # fine grain
+            if base is not None and log:
+                um = float(np.interp(ts, plan["times"], plan["unclipped"])) if len(plan["times"]) > 1 else plan["unclipped"][0]
+                a_log, target = (st.face, dg.FACE_TARGET) if st.face is not None else (um, dg.SCENE_TARGET)
+                img = dg.grade(frame, base, a_log, target, st.clipped, st.cast, rng)
+                img = _zoom(img, z0 + (z1 - z0) * (i / max(1, dur * FPS - 1)))
+            else:
+                img = sg.grade(frame, st, kind, plan["gain"], log, warm_highs=0.0 if look else 2.0,
+                               cool_shadows=0.0 if look else 1.0)
+                if lut is not None:
+                    img = lk.apply_lut(img, lut)
+                img = _zoom(img, z0 + (z1 - z0) * (i / max(1, dur * FPS - 1)))
+                img = lk.finish(img, look, rng) if look else np.clip(
+                    img + rng.normal(0, 0.006, img.shape[:2])[..., None].astype(np.float32), 0, 1)
             now = t_local + i / FPS
             if hook_layer is not None and now < hook.get("until", 3.0):
                 img = composite(img, hook_layer)
-            cap = next((c for c in caps if c.start <= now < c.end), None)
-            if cap is not None:
-                img = composite(img, caption_layer(cap, now, W, H))
+            cur = next(((c, en) for c, en in caps if c.start <= now < c.end), None)
+            if cur is not None:
+                c, en = cur
+                if style in ("joe", "omar"):
+                    key = (c.text, en, style)
+                    if key not in cap_cache:
+                        cap_cache[key] = bilingual_layer(c.text, en, W, H, style)
+                    img = composite(img, cap_cache[key])
+                else:
+                    img = composite(img, caption_layer(c, now, W, H))
             enc.stdin.write((img * 255 + 0.5).astype(np.uint8).tobytes())
         wav = tmp / f"a{k:02d}.wav"
         _segment_audio(seg, wav)
@@ -204,7 +252,7 @@ def render_short(spec_path: Path, project: Path) -> Path:
     if end:
         # hold the last frame darkened under the end text
         last = (img * 0.35).astype(np.float32)
-        layer = title_layer(end["text"], W, H)
+        layer = hook_box_layer(end["text"], W, H, end.get("emoji", "")) if hook.get("box") else title_layer(end["text"], W, H)
         for _ in range(int(end.get("seconds", 2.5) * FPS)):
             enc.stdin.write((composite(last, layer) * 255 + 0.5).astype(np.uint8).tobytes())
         silence = tmp / "end.wav"
