@@ -276,7 +276,7 @@ def render_short(spec_path: Path, project: Path) -> Path:
                     img = composite(img, caption_layer(c, now, W, H))
             enc.stdin.write((img * 255 + 0.5).astype(np.uint8).tobytes())
         wav = tmp / f"a{k:02d}.wav"
-        _segment_audio(seg, wav, bed_db)
+        _segment_audio(seg, wav, 0.0 if seg.get("natural") else bed_db)   # natural: on-camera speech stays up
         wavs.append(wav)
         report.append({"segment": k, "framing_x": round(plan["cx"], 3), "chroma_gain": round(plan["gain"], 2),
                        "face_anchor": [None if s.face is None else round(s.face, 3) for s in plan["stats"]][:6]})
