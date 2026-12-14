@@ -28,15 +28,35 @@ const solutions = [
   },
 ];
 
-const industries: Slide[] = [
-  { brand: "Power Electronics", text: "Converters, inverters, and power stages" },
-  { brand: "Automotive", text: "Components, control units, and test rigs" },
-  { brand: "Energy Systems", text: "Storage, charging, and generation" },
-  { brand: "Electronics & Hardware", text: "Boards, devices, and subsystems" },
-  { brand: "Industrial R&D", text: "Repeatable experimental workflows" },
-  { brand: "Product Validation", text: "Requirements, evidence, and reporting" },
-  { brand: "Reliability Engineering", text: "Endurance, limits, and fault response" },
-  { brand: "Test & Measurement", text: "Instruments, signals, and data quality" },
+const testimonials: Slide[] = [
+  {
+    logo: `${A}/icons/Company-logo5.svg`,
+    quote: "FlexiLab connected our power supplies, scope and climate chamber into one workflow. Tests that took a day of manual work now run overnight, with every result logged.",
+    name: "Joost van Dam",
+    role: "Test Engineering Lead",
+    photo: `${A}/img/people/person-1.webp`,
+  },
+  {
+    logo: `${A}/icons/Company-logo3.svg`,
+    quote: "We stopped rebuilding scripts for every project. One automation layer, readable test logic, and traceable results our auditors actually like.",
+    name: "Lena Hartmann",
+    role: "Head of Validation",
+    photo: `${A}/img/people/person-2.webp`,
+  },
+  {
+    logo: `${A}/icons/Company-logo6.svg`,
+    quote: "Verify and Guard changed how we run endurance tests. Limits are checked continuously, so long thermal cycles no longer need someone watching the bench.",
+    name: "Arjun Mehta",
+    role: "R&D Lead",
+    photo: `${A}/img/people/person-3.webp`,
+  },
+  {
+    logo: `${A}/icons/Company-logo7.svg`,
+    quote: "We grew from one test bench to three labs without rewriting the automation. FlexiLab scaled the way our team already works.",
+    name: "Ingrid Solberg",
+    role: "Power Electronics Manager",
+    photo: `${A}/img/people/person-4.webp`,
+  },
 ];
 
 const interfaces = ["Ethernet", "Serial", "USB", "VISA", "GPIB", "CAN"];
@@ -219,19 +239,16 @@ export default function Home() {
         ))}
       </Capabilities>
 
-      {/* industries carousel */}
+      {/* testimonials */}
       <section className="fx-testi" id="industries">
         <div className="fx-testi__head">
-          <span className="fx-label">Built for engineering teams</span>
+          <span className="fx-label">Testimonials</span>
           <h2 className="fx-h2">
-            For teams working with hardware <span className="fx-mute">and laboratory validation.</span>
+            Proof <span className="fx-mute">in practice</span>
           </h2>
-          <p className="fx-p">
-            FlexiLab is designed for technically experienced teams that need testing to be repeatable, traceable, and
-            maintainable.
-          </p>
+          <p className="fx-p">Measurable results with clarity built into every project.</p>
         </div>
-        <Slider slides={industries} />
+        <Slider slides={testimonials} />
       </section>
 
       {/* FlexiLab Core cards */}

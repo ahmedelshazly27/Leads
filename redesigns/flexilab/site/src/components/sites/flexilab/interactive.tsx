@@ -79,7 +79,7 @@ export function Capabilities({
   );
 }
 
-export type Slide = { brand: string; text: string };
+export type Slide = { logo: string; quote: string; name: string; role: string; photo: string };
 
 export function Slider({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
@@ -95,20 +95,28 @@ export function Slider({ slides }: { slides: Slide[] }) {
           const hidden = Math.abs(pos) > 1;
           return (
             <article
-              key={s.brand}
+              key={s.name}
               className="fx-slide"
               data-pos={pos}
               aria-hidden={pos !== 0}
               style={{ transform: `translateX(${pos * 704}px)`, visibility: hidden ? "hidden" : "visible" }}
             >
               <div>
-                <div className="fx-slide__brand">{s.brand}</div>
-                <p className="fx-slide__quote">{s.text}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="fx-slide__logo" src={s.logo} alt="" />
+                <p className="fx-slide__quote">“{s.quote}”</p>
               </div>
               <div className="fx-slide__foot">
-                <span />
+                <div className="fx-slide__person">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.photo} alt="" />
+                  <div>
+                    {s.name}
+                    <small>— {s.role}</small>
+                  </div>
+                </div>
                 <a href="#contact" className="fx-slide__link" tabIndex={pos === 0 ? 0 : -1}>
-                  Contact Us
+                  View Case Study
                   <span className="fx-arrow fx-arrow--sm">
                     <ArrowIcon />
                   </span>

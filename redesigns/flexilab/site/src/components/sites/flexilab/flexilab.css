@@ -1169,3 +1169,19 @@
 .fx-footer__legal a:hover {
   color: #fff;
 }
+
+.fx-slide__logo {
+  height: 28px;
+  width: auto;
+}
+.fx-slide__person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fx-slide__person img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
