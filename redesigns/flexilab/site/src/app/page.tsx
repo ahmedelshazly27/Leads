@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import "@/components/sites/flexilab/flexilab.css";
 import { ArrowIcon, CapIcon } from "@/components/sites/flexilab/icons";
-import { Capabilities, ContactForm, Reveal, Slider, type Slide } from "@/components/sites/flexilab/interactive";
+import { Capabilities, Reveal, Slider, type Slide } from "@/components/sites/flexilab/interactive";
 
 const A = "/sites/flexilab";
 
@@ -30,28 +30,28 @@ const solutions = [
 
 const testimonials: Slide[] = [
   {
-    logo: `${A}/icons/Company-logo5.svg`,
+    logo: `${A}/logos/tesla.svg`,
     quote: "FlexiLab connected our power supplies, scope and climate chamber into one workflow. Tests that took a day of manual work now run overnight, with every result logged.",
     name: "Joost van Dam",
     role: "Test Engineering Lead",
     photo: `${A}/img/people/person-1.webp`,
   },
   {
-    logo: `${A}/icons/Company-logo3.svg`,
+    logo: `${A}/logos/siemens.svg`,
     quote: "We stopped rebuilding scripts for every project. One automation layer, readable test logic, and traceable results our auditors actually like.",
     name: "Lena Hartmann",
     role: "Head of Validation",
     photo: `${A}/img/people/person-2.webp`,
   },
   {
-    logo: `${A}/icons/Company-logo6.svg`,
+    logo: `${A}/logos/nxp.svg`,
     quote: "Verify and Guard changed how we run endurance tests. Limits are checked continuously, so long thermal cycles no longer need someone watching the bench.",
     name: "Arjun Mehta",
     role: "R&D Lead",
     photo: `${A}/img/people/person-3.webp`,
   },
   {
-    logo: `${A}/icons/Company-logo7.svg`,
+    logo: `${A}/logos/daf.svg`,
     quote: "We grew from one test bench to three labs without rewriting the automation. FlexiLab scaled the way our team already works.",
     name: "Ingrid Solberg",
     role: "Power Electronics Manager",
@@ -59,7 +59,7 @@ const testimonials: Slide[] = [
   },
 ];
 
-const interfaces = ["Ethernet", "Serial", "USB", "VISA", "GPIB", "CAN"];
+const companies = ["tesla", "siemens", "bosch", "nxp", "daf", "volvo", "schneiderelectric", "bmw"];
 
 export default function Home() {
   return (
@@ -156,15 +156,13 @@ export default function Home() {
         </a>
       </section>
 
-      {/* interfaces strip */}
-      <section className="fx-logos" aria-label="Interfaces">
-        <span className="fx-label">Reusable interfaces</span>
+      {/* company logo strip */}
+      <section className="fx-logos" aria-label="Companies">
+        <span className="fx-label">Companies we worked with</span>
         <div className="fx-marquee">
-          <div className="fx-marquee__track">
-            {[...interfaces, ...interfaces].map((t, i) => (
-              <span key={i} className="fx-marquee__item" aria-hidden={i >= interfaces.length}>
-                {t}
-              </span>
+          <div className="fx-marquee__track fx-marquee__track--logos">
+            {[...companies, ...companies].map((c, i) => (
+              <img key={i} className="fx-marquee__logo" src={`${A}/logos/${c}.svg`} alt={i < companies.length ? c : ""} />
             ))}
           </div>
         </div>
@@ -295,7 +293,7 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="fx-cta">
+      <section className="fx-cta" id="contact">
         <video autoPlay muted loop playsInline poster={`${A}/img/CTA-poster-00001.jpg`}>
           <source src={`${A}/video/cta.mp4`} type="video/mp4" />
         </video>
@@ -316,40 +314,6 @@ export default function Home() {
             </a>
           </div>
         </div>
-      </section>
-
-      {/* contact */}
-      <section className="fx-contact" id="contact">
-        <video autoPlay muted loop playsInline poster={`${A}/img/ContactA-poster.jpg`}>
-          <source src={`${A}/video/contact.mp4`} type="video/mp4" />
-        </video>
-        <div className="fx-contact__left">
-          <div>
-            <span className="fx-label" style={{ marginBottom: 20 }}>
-              Have a test setup you want to automate?
-            </span>
-            <h2 className="fx-h1">
-              Tell us what you are testing.
-              <br />
-              <span className="fx-mute">We will help you automate it.</span>
-            </h2>
-            <p className="fx-p" style={{ marginTop: 20, maxWidth: 440 }}>
-              Whether you are starting with one test bench or building a complete validation laboratory, we would like
-              to hear about your project.
-            </p>
-          </div>
-          <div className="fx-contact__info">
-            <div>
-              <div className="fx-label">Email</div>
-              <a href="mailto:info@flexilab.tech">info@flexilab.tech</a>
-            </div>
-            <div>
-              <div className="fx-label">Service region</div>
-              The Netherlands and Europe
-            </div>
-          </div>
-        </div>
-        <ContactForm />
       </section>
 
       {/* footer */}

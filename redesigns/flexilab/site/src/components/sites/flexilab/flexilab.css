@@ -1185,3 +1185,16 @@
   border-radius: 50%;
   object-fit: cover;
 }
+
+.fx-marquee__track--logos {
+  align-items: center;
+  gap: 72px;
+}
+.fx-marquee__logo {
+  height: 40px;
+  width: auto;
+  opacity: 0.85;
+}
+.fx-slide__logo {
+  height: 32px;
+}
