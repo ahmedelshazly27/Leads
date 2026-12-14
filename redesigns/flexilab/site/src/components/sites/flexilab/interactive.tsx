@@ -79,7 +79,7 @@ export function Capabilities({
   );
 }
 
-export type Slide = { brand: string; text: string; who: string; role: string };
+export type Slide = { brand: string; text: string };
 
 export function Slider({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
@@ -106,12 +106,9 @@ export function Slider({ slides }: { slides: Slide[] }) {
                 <p className="fx-slide__quote">{s.text}</p>
               </div>
               <div className="fx-slide__foot">
-                <div>
-                  {s.who}
-                  <small>— {s.role}</small>
-                </div>
+                <span />
                 <a href="#contact" className="fx-slide__link" tabIndex={pos === 0 ? 0 : -1}>
-                  Discuss your setup
+                  Contact Us
                   <span className="fx-arrow fx-arrow--sm">
                     <ArrowIcon />
                   </span>
@@ -170,55 +167,48 @@ function Select({ id, label, placeholder, options }: { id: string; label: string
 }
 
 export function ContactForm() {
-  const [sent, setSent] = useState(false);
   return (
-    <form
-      className="fx-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSent(true);
-      }}
-    >
+    <form className="fx-form" onSubmit={(e) => e.preventDefault()}>
       <h3>Project inquiry</h3>
-      <p>Tell us what you are testing and where your setup stands today.</p>
+      <p>* Required fields</p>
       <div className="fx-field">
         <label htmlFor="name">Full name *</label>
-        <input id="name" name="name" placeholder="John" required />
+        <input id="name" name="name" required />
       </div>
       <div className="fx-field">
         <label htmlFor="company">Company *</label>
-        <input id="company" name="company" placeholder="Company name" required />
+        <input id="company" name="company" required />
       </div>
       <div className="fx-field">
         <label htmlFor="email">Work email *</label>
-        <input id="email" name="email" type="email" placeholder="jon@company.com" required />
+        <input id="email" name="email" type="email" required />
       </div>
       <div className="fx-field">
         <label htmlFor="phone">Phone</label>
-        <input id="phone" name="phone" type="tel" placeholder="+31 …" />
+        <input id="phone" name="phone" type="tel" />
       </div>
       <div className="fx-field">
         <label htmlFor="role">Role / job title</label>
-        <input id="role" name="role" placeholder="Test engineer" />
+        <input id="role" name="role" />
       </div>
       <Select id="timeline" label="Target timeline" placeholder="Select a timeline" options={TIMELINES} />
       <Select id="projectType" label="Project type" placeholder="Select a project type" options={TYPES} />
       <Select id="projectStage" label="Project stage" placeholder="Select the current stage" options={STAGES} />
       <div className="fx-field fx-field--full">
         <label htmlFor="message">What are you testing? *</label>
-        <textarea id="message" name="message" placeholder="Tell us about your test setup" required />
+        <textarea id="message" name="message" required />
+      </div>
+      <div className="fx-field fx-field--full">
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" type="url" />
       </div>
       <label className="fx-consent">
-        <input type="checkbox" required /> I agree that FlexiLab may contact me about this inquiry.
+        <input type="checkbox" required /> I agree that FlexiLab may contact me about this inquiry. *
       </label>
       <button type="submit" className="fx-btn fx-btn--cream">
         Send Project Inquiry
       </button>
-      {sent && (
-        <p className="fx-form__ok" role="status">
-          Thanks — this is a design preview, so nothing was sent.
-        </p>
-      )}
+      <p className="fx-form__note">We use your details only to respond to this project inquiry.</p>
     </form>
   );
 }

@@ -1141,3 +1141,31 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.fx-form__note {
+  grid-column: 1 / -1;
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fx-footer__soon {
+  display: block;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--muted);
+}
+.fx-footer__soon small {
+  margin-left: 6px;
+  font-family: "Geist Mono Variable", monospace;
+  font-size: 9px;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.fx-footer__about strong {
+  font-weight: 500;
+  color: #fff;
+}
+.fx-footer__legal a:hover {
+  color: #fff;
+}
