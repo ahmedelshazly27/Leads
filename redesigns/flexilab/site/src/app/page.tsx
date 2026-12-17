@@ -5,7 +5,7 @@ import { Capabilities, Reveal, Slider, type Slide } from "@/components/sites/fle
 
 const A = "/sites/flexilab";
 
-// Copy follows the Flexilab × Afterwave company overview (FA-OV-001, December 2026).
+// Copy follows the Afterwave company overview (FA-OV-001, December 2026).
 const capabilities = [
   {
     title: "Robot health monitoring",
@@ -23,8 +23,8 @@ const capabilities = [
     img: `${A}/img/IMG-4-p-1080.webp`,
   },
   {
-    title: "Built on Flexilab",
-    text: "Flexilab connects instruments, sensors, controllers and test rigs; automates test procedures; collects and organises data; monitors limits and failure criteria; and produces clear test results.",
+    title: "Test infrastructure",
+    text: "Connects instruments, sensors, controllers and test rigs; automates test procedures; collects and organises data; monitors limits and failure criteria; and produces clear test results.",
     img: `${A}/img/IMG-5-p-1080.webp`,
   },
 ];
@@ -53,7 +53,7 @@ const testimonials: Slide[] = [
   },
   {
     logo: `${A}/logos/bosch.svg`,
-    quote: "Flexilab connected our rigs, sensors and controllers into one workflow. Our powertrain and battery tests now run automated, with every result organised.",
+    quote: "Afterwave connected our rigs, sensors and controllers into one workflow. Our powertrain and battery tests now run automated, with every result organised.",
     name: "Ingrid Solberg",
     role: "Hardware Test Manager",
     photo: `${A}/img/people/person-4.webp`,
@@ -64,7 +64,7 @@ const segments = [
   { tag: "Afterwave", n: "01", title: "Factories", text: "Deploying physical AI-enabled robots and needing confidence in day-to-day operation.", img: `${A}/img/IMG-1.png` },
   { tag: "Afterwave", n: "02", title: "Robot suppliers and integrators", text: "Delivering systems that need repeatable testing across models, sites and configurations.", img: `${A}/img/IMG-5.png` },
   { tag: "Afterwave", n: "03", title: "Research and development labs", text: "Building and evaluating intelligent robots, with a need for controlled experiments and useful data.", img: `${A}/img/IMG-6.png` },
-  { tag: "Flexilab", n: "04", title: "Hardware test teams", text: "Automating powertrain, battery, inverter and other engineering tests with Flexilab.", img: `${A}/img/IMG-3-p-1080.webp` },
+  { tag: "Afterwave", n: "04", title: "Hardware test teams", text: "Automating powertrain, battery, inverter and other engineering tests.", img: `${A}/img/IMG-3-p-1080.webp` },
 ];
 
 const companies = ["tesla", "siemens", "bosch", "nxp", "daf", "volvo", "schneiderelectric", "bmw"];
@@ -120,7 +120,7 @@ export default function Home() {
             <div className="fx-case__body">
               <span>Afterwave helps industry monitor and validate robots running physical AI.</span>
               <span className="fx-case__foot">
-                <span className="fx-label">Flexilab × Afterwave</span>
+                <span className="fx-label">Physical AI assurance</span>
                 <span className="fx-arrow fx-arrow--sm">
                   <ArrowIcon />
                 </span>
@@ -136,7 +136,7 @@ export default function Home() {
           <img src={`${A}/img/Expandable-Image-p-1080.webp`} alt="Precision machinery under test" />
           <div className="fx-xcard__body">
             <div>
-              <span className="fx-label fx-xcard__tag">Afterwave · Application</span>
+              <span className="fx-label fx-xcard__tag">Robots · Physical AI</span>
               <h3>Physical AI assurance</h3>
               <p>
                 A platform for factories, robot suppliers, integrators and research labs to monitor robot health, test AI
@@ -152,7 +152,7 @@ export default function Home() {
           <img src={`${A}/img/Expandable-Image-1-p-1080.webp`} alt="A row of instrumented modules in a test rig" />
           <div className="fx-xcard__body">
             <div>
-              <span className="fx-label fx-xcard__tag">Flexilab · Platform</span>
+              <span className="fx-label fx-xcard__tag">Hardware · Test rigs</span>
               <h3>Engineering test infrastructure</h3>
               <p>
                 A product platform for automating tests, integrating laboratory equipment, handling data and monitoring
@@ -309,7 +309,7 @@ export default function Home() {
             place at customer factories, R&amp;D sites and partner labs using equipment already available there.
           </p>
           <p className="fx-p">
-            The first step is to prove one valuable workflow on one robot platform. Flexilab provides the reusable
+            The first step is to prove one valuable workflow on one robot platform, on top of reusable
             connection, automation and data foundations. Robot health monitoring can then be added, beginning with
             baselines and anomaly detection.
           </p>
@@ -348,9 +348,9 @@ export default function Home() {
             <a href="https://afterwave.org" className="fx-btn fx-btn--cream">
               afterwave.org
             </a>
-            <a href="https://flexilab.tech" className="fx-btn fx-btn--glass">
+            <a href="#who" className="fx-btn fx-btn--glass">
               <img src={`${A}/img/Button-Icon.webp`} alt="" />
-              flexilab.tech
+              Who we work with
             </a>
           </div>
         </div>
@@ -366,7 +366,7 @@ export default function Home() {
             <a href="#capabilities">Continuous assurance</a>
           </div>
           <div className="fx-footer__col">
-            <h4 className="fx-label">Flexilab</h4>
+            <h4 className="fx-label">Test infrastructure</h4>
             <a href="#platform">Test automation</a>
             <a href="#platform">Equipment integration</a>
             <a href="#platform">Data infrastructure</a>
@@ -380,12 +380,10 @@ export default function Home() {
           <div className="fx-footer__col">
             <h4 className="fx-label">Connect</h4>
             <a href="https://afterwave.org">afterwave.org</a>
-            <a href="https://flexilab.tech">flexilab.tech</a>
           </div>
           <div className="fx-footer__about">
             <p>
-              Flexilab makes complex hardware testing easier to automate and scale. Afterwave applies that foundation to
-              physical AI, helping industry monitor robot health, test model behaviour and keep reliable evidence as
+              Afterwave helps industry monitor robot health, test model behaviour and keep reliable evidence as
               intelligent machines change over time.
             </p>
           </div>
@@ -393,8 +391,6 @@ export default function Home() {
         <div className="fx-footer__bottom">
           <div className="fx-footer__lockup">
             <AfterwaveMark size={140} />
-            <span>×</span>
-            <img src={`${A}/img/flexilab-mark.png`} alt="Flexilab" />
           </div>
           <div className="fx-footer__legal">
             © 2026 Afterwave. All rights reserved.

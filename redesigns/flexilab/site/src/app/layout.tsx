@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Afterwave | Physical AI assurance",
   description:
-    "Afterwave helps industry monitor and validate robots running physical AI, built on Flexilab's engineering test infrastructure.",
+    "Afterwave helps industry monitor and validate robots running physical AI.",
   robots: { index: false, follow: false },
 };
 
