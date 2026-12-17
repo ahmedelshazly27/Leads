@@ -69,7 +69,6 @@ function SiteNav() {
         </Link>
         <span className="fx-nav__div" />
         <nav className="fx-nav__links" aria-label="Main">
-          <Link href="/#platform">Platform</Link>
           <div
             className="fx-drop"
             onMouseEnter={() => setDrop(true)}
@@ -113,7 +112,6 @@ function SiteNav() {
           <Link href="/about">About</Link>
           <Link href="/insights">Insights</Link>
           <Link href="/careers">Careers</Link>
-          <Link href="/#contact">Contact</Link>
         </nav>
       </div>
       <div className="fx-nav__right">
@@ -136,9 +134,6 @@ function SiteNav() {
         </button>
       </div>
       <nav className="fx-mnav" data-open={menu} aria-label="Mobile">
-        <Link href="/#platform" onClick={close}>
-          Platform
-        </Link>
         {services.map((s) => (
           <Link
             key={s.slug}
@@ -157,9 +152,6 @@ function SiteNav() {
         </Link>
         <Link href="/careers" onClick={close}>
           Careers
-        </Link>
-        <Link href="/#contact" onClick={close}>
-          Contact
         </Link>
       </nav>
     </header>

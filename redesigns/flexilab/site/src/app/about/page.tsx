@@ -22,7 +22,7 @@ const team = [
   { name: "Yusuf Keklik", role: "Co-founder", img: "Team-Image.webp" },
   { name: "Ismail Elmasry", role: "Co-founder", img: "Team-Image-5.webp" },
   null,
-  { name: "Ahmed El Shazly", role: "Co-founder", img: "Team-Image-2.webp" },
+  { name: "Ahmed El Shazly", role: "Co-founder", img: "Team-Ahmed.webp" },
 ];
 
 export default function AboutPage() {
