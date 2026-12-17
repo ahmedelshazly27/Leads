@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0;background:#222}canvas{display:block;margin:0 0 20px}</style>
+<body>
+<script>
+const W = 1584, H = 396;
+const INK = '#0a0a0b', PAPER = '#f4f1ea', ACC = '#e45a47', CREAM = '#f6f3ec';
+const B8 = [[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],[12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],[3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],[15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+const th = (i, j) => (B8[j % 8][i % 8] + 0.5) / 64;
+// Fill a region with ordered-dither cells where fn(x,y) is the density 0..1
+function dither(c, cell, x0, y0, x1, y1, fn, color, gap = 0) {
+  c.fillStyle = color;
+  for (let y = y0; y < y1; y += cell) for (let x = x0; x < x1; x += cell) {
+    const d = fn(x + cell / 2, y + cell / 2);
+    if (d > th(Math.floor(x / cell), Math.floor(y / cell))) c.fillRect(x, y, cell - gap, cell - gap);
+  }
+}
+const clamp = (v) => Math.max(0, Math.min(1, v));
+function make(name, bg, draw) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.id = name;
+  const c = cv.getContext('2d'); c.fillStyle = bg; c.fillRect(0, 0, W, H); draw(c); document.body.appendChild(cv);
+}
+
+// 1 · Trail — the mark at scale, the two trailing squares rendered as dither
+make('01-trail', INK, (c) => {
+  const s = 200, x = 1060, y = 28, st = 70;
+  dither(c, 5, x, y, x + s, y + s, () => 0.25, CREAM);
+  c.fillStyle = INK; c.fillRect(x + st, y + st, s, s);
+  dither(c, 5, x + st, y + st, x + st + s, y + st + s, () => 0.55, CREAM);
+  c.fillStyle = ACC; c.fillRect(x + 2 * st, y + 2 * st, s, s);
+});
+
+// 2 · Fade field — density rises left to right, ends in one accent square
+make('02-fade', INK, (c) => {
+  dither(c, 4, 0, 0, W, H, (x, y) => clamp(((x - 300) / (W - 300)) ** 1.6 * 0.75 - Math.abs(y - H / 2) / H * 0.25), CREAM);
+  c.fillStyle = INK; c.fillRect(W - 164, H / 2 - 44, 88, 88);
+  c.fillStyle = ACC; c.fillRect(W - 152, H / 2 - 32, 64, 64);
+});
+
+// 3 · Afterimage row — a long trail of squares on paper, each denser than the last
+make('03-row', PAPER, (c) => {
+  const n = 9, s = 64, gap = 40, x0 = W - 96 - n * s - (n - 1) * gap, y = (H - s) / 2;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (s + gap);
+    if (i === n - 1) { c.fillStyle = ACC; c.fillRect(x, y, s, s); }
+    else dither(c, 4, x, y, x + s, y + s, () => 0.06 + (i / (n - 1)) * 0.82, INK);
+  }
+});
+
+// 4 · Square ripple — concentric square rings from the accent block, fading with distance
+make('04-ripple', INK, (c) => {
+  const cx = 1290, cy = 198;
+  dither(c, 4, 0, 0, W, H, (x, y) => {
+    const d = Math.max(Math.abs(x - cx), Math.abs(y - cy) * 1.0);
+    const band = (Math.floor(d / 36) % 2 === 0) ? 1 : 0.18;
+    return clamp(band * Math.max(0, 1 - d / 900) * 0.85);
+  }, CREAM);
+  c.fillStyle = INK; c.fillRect(cx - 34, cy - 34, 68, 68);
+  c.fillStyle = ACC; c.fillRect(cx - 22, cy - 22, 44, 44);
+});
+
+// 5 · Crop — the mark huge, cropped off the right edge
+make('05-crop', INK, (c) => {
+  const s = 420, st = 170, x = 900, y = -150;
+  dither(c, 6, x, y < 0 ? 0 : y, x + s, y + s, () => 0.25, CREAM);
+  c.fillStyle = INK; c.fillRect(x + st, y + st, s, s);
+  dither(c, 6, x + st, Math.max(0, y + st), x + st + s, y + st + s, () => 0.55, CREAM);
+  c.fillStyle = ACC; c.fillRect(x + 2 * st, y + 2 * st, s, s);
+});
+
+// 6 · Horizon — one dithered line that thickens into the mark
+make('06-horizon', PAPER, (c) => {
+  const yl = 250;
+  dither(c, 3, 0, yl - 30, 1380, yl + 30, (x, y) => clamp((x / 1380) ** 2.2 * 1.05 - Math.abs(y - yl) / 30), INK);
+  const s = 36, st = 18, x = 1400, y = yl - 2 * st - s / 2 + 18;
+  c.fillStyle = INK; c.globalAlpha = .25; c.fillRect(x, y, s, s); c.globalAlpha = .55; c.fillRect(x + st, y + st, s, s); c.globalAlpha = 1;
+  c.fillStyle = ACC; c.fillRect(x + 2 * st, y + 2 * st, s, s);
+});
+
+// 7 · Stack — three full-height dithered columns stepping into the accent
+make('07-columns', INK, (c) => {
+  const w = 132, x0 = W - 96 - 4 * w;
+  [0.12, 0.3, 0.6].forEach((d, i) => dither(c, 4, x0 + i * w, 0, x0 + (i + 1) * w, H, (x, y) => d * (0.55 + 0.45 * (y / H)), CREAM));
+  c.fillStyle = ACC; c.fillRect(x0 + 3 * w, H - w, w, w);
+});
+
+// 8 · Grain — paper with an ink dither sky and the small mark resting at the right
+make('08-grain', INK, (c) => {
+  dither(c, 3, 0, 0, W, H, (x, y) => clamp(1 - (y / H) * 1.25 + Math.sin(x / 210) * 0.05), '#1d1d20');
+  dither(c, 3, 0, 0, W, H, (x, y) => clamp(0.55 - (y / H) * 1.1), '#2c2c30');
+  const s = 30, st = 15, x = W - 160, y = H - 150;
+  c.fillStyle = CREAM; c.globalAlpha = .25; c.fillRect(x, y, s, s); c.globalAlpha = .55; c.fillRect(x + st, y + st, s, s); c.globalAlpha = 1;
+  c.fillStyle = ACC; c.fillRect(x + 2 * st, y + 2 * st, s, s);
+});
+</script>
+</body>
