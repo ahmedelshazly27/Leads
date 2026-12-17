@@ -20,7 +20,7 @@ const numbers = [
 // Slots follow the template grid: the third card in the row is an empty frame.
 const team = [
   { name: "Yusuf Keklik", role: "Co-founder", img: "Team-Image.webp" },
-  { name: "Ismail Elmasry", role: "Co-founder", img: "Team-Image-5.webp" },
+  { name: "Ismail Elmasry", role: "Co-founder", img: "Team-Ismail.webp" },
   null,
   { name: "Ahmed El Shazly", role: "Co-founder", img: "Team-Ahmed.webp" },
 ];
