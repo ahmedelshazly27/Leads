@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import "@/components/sites/flexilab/flexilab.css";
-import { AfterwaveMark, ArrowIcon, CapIcon } from "@/components/sites/flexilab/icons";
+import Link from "next/link";
+import { BookCallButton, SiteShell } from "@/components/sites/flexilab/chrome";
+import { ArrowIcon, CapIcon } from "@/components/sites/flexilab/icons";
 import { Capabilities, Reveal, Slider, type Slide } from "@/components/sites/flexilab/interactive";
 
 const A = "/sites/flexilab";
@@ -64,35 +66,13 @@ const segments = [
   { tag: "Afterwave", n: "01", title: "Factories", text: "Deploying physical AI-enabled robots and needing confidence in day-to-day operation.", img: `${A}/img/IMG-1.png` },
   { tag: "Afterwave", n: "02", title: "Robot suppliers and integrators", text: "Delivering systems that need repeatable testing across models, sites and configurations.", img: `${A}/img/IMG-5.png` },
   { tag: "Afterwave", n: "03", title: "Research and development labs", text: "Building and evaluating intelligent robots, with a need for controlled experiments and useful data.", img: `${A}/img/IMG-6.png` },
-  { tag: "Afterwave", n: "04", title: "Hardware test teams", text: "Automating powertrain, battery, inverter and other engineering tests.", img: `${A}/img/IMG-3-p-1080.webp` },
 ];
 
 const companies = ["tesla", "siemens", "bosch", "nxp", "daf", "volvo", "schneiderelectric", "bmw"];
 
 export default function Home() {
   return (
-    <div className="fx" id="top">
-      {/* nav */}
-      <header className="fx-nav">
-        <div className="fx-nav__box">
-          <a href="#top" className="fx-brand" aria-label="Afterwave home">
-            <AfterwaveMark size={26} />
-            Afterwave
-          </a>
-          <span className="fx-nav__div" />
-          <nav className="fx-nav__links" aria-label="Main">
-            <a href="#platform">Platform</a>
-            <a href="#capabilities">Capabilities</a>
-            <a href="#who">Who we work with</a>
-            <a href="#approach">Approach</a>
-            <a href="#contact">Contact</a>
-          </nav>
-        </div>
-        <a href="#contact" className="fx-btn fx-btn--cream fx-btn--small">
-          Contact us
-        </a>
-      </header>
-
+    <SiteShell>
       {/* hero */}
       <section className="fx-hero">
         <video className="fx-hero__video" autoPlay muted loop playsInline poster={`${A}/img/hero-poster.jpg`}>
@@ -106,9 +86,7 @@ export default function Home() {
               <span className="fx-mute">behind intelligent machines.</span>
             </h1>
             <div className="fx-hero__ctas">
-              <a href="#contact" className="fx-btn fx-btn--cream">
-                Contact us
-              </a>
+              <BookCallButton className="fx-btn fx-btn--cream" />
               <a href="#platform" className="fx-btn fx-btn--glass">
                 <img src={`${A}/img/Button-Icon.webp`} alt="" />
                 Learn more
@@ -132,7 +110,7 @@ export default function Home() {
 
       {/* two connected businesses */}
       <section className="fx-expand" id="platform" aria-label="Two connected businesses">
-        <a href="#capabilities" className="fx-xcard">
+        <Link href="/services/robot-health-monitoring" className="fx-xcard">
           <img src={`${A}/img/Expandable-Image-p-1080.webp`} alt="Precision machinery under test" />
           <div className="fx-xcard__body">
             <div>
@@ -147,8 +125,8 @@ export default function Home() {
               <ArrowIcon />
             </span>
           </div>
-        </a>
-        <a href="#capabilities" className="fx-xcard">
+        </Link>
+        <Link href="/services/test-infrastructure" className="fx-xcard">
           <img src={`${A}/img/Expandable-Image-1-p-1080.webp`} alt="A row of instrumented modules in a test rig" />
           <div className="fx-xcard__body">
             <div>
@@ -163,7 +141,7 @@ export default function Home() {
               <ArrowIcon />
             </span>
           </div>
-        </a>
+        </Link>
       </section>
 
       {/* company logo strip */}
@@ -267,11 +245,9 @@ export default function Home() {
               From the factory floor <span className="fx-mute">to the research lab.</span>
             </h2>
           </div>
-          <a href="#contact" className="fx-btn fx-btn--glass" style={{ paddingLeft: 16 }}>
-            Contact us
-          </a>
+          <BookCallButton />
         </div>
-        <div className="fx-insights__grid fx-insights__grid--4">
+        <div className="fx-insights__grid">
           {segments.map((c, i) => (
             <Reveal key={c.title} delay={i * 0.08}>
               <a href="#contact" className="fx-icard">
@@ -296,40 +272,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* how we deliver / where we start */}
-      <section className="fx-column fx-column--flip" id="approach">
-        <div className="fx-column__text">
-          <span className="fx-label">How we deliver and where we start</span>
-          <h2 className="fx-h2">
-            We develop the software. <span className="fx-mute">Testing happens where your systems are.</span>
-          </h2>
-          <p className="fx-p">
-            We do not plan to own or operate test laboratories. We develop the software, test infrastructure,
-            integrations, automation and data-handling capabilities. Hardware-in-the-loop and real-world testing take
-            place at customer factories, R&amp;D sites and partner labs using equipment already available there.
-          </p>
-          <p className="fx-p">
-            The first step is to prove one valuable workflow on one robot platform, on top of reusable
-            connection, automation and data foundations. Robot health monitoring can then be added, beginning with
-            baselines and anomaly detection.
-          </p>
-        </div>
-        <Reveal className="fx-column__media">
-          <img className="fx-cover" src={`${A}/img/IMG-4-p-1080.webp`} alt="Instrumented hardware on a test bench" />
-          <div className="fx-story">
-            <span className="fx-label">Where we start</span>
-            {["Run repeatable scenarios", "Compare model versions", "Find a regression", "Reproduce it on the physical robot", "Produce a clear test record"].map(
-              (step, i) => (
-                <div key={step} className="fx-story__row">
-                  <span>{step}</span>
-                  <b>{String(i + 1).padStart(2, "0")}</b>
-                </div>
-              ),
-            )}
-          </div>
-        </Reveal>
-      </section>
-
       {/* CTA */}
       <section className="fx-cta" id="contact">
         <video autoPlay muted loop playsInline poster={`${A}/img/CTA-poster-00001.jpg`}>
@@ -348,57 +290,10 @@ export default function Home() {
             <a href="https://afterwave.org" className="fx-btn fx-btn--cream">
               afterwave.org
             </a>
-            <a href="#who" className="fx-btn fx-btn--glass">
-              <img src={`${A}/img/Button-Icon.webp`} alt="" />
-              Who we work with
-            </a>
+            <BookCallButton />
           </div>
         </div>
       </section>
-
-      {/* footer */}
-      <footer className="fx-footer">
-        <div className="fx-footer__top">
-          <div className="fx-footer__col">
-            <h4 className="fx-label">Afterwave</h4>
-            <a href="#capabilities">Robot health monitoring</a>
-            <a href="#capabilities">AI behaviour testing</a>
-            <a href="#capabilities">Continuous assurance</a>
-          </div>
-          <div className="fx-footer__col">
-            <h4 className="fx-label">Test infrastructure</h4>
-            <a href="#platform">Test automation</a>
-            <a href="#platform">Equipment integration</a>
-            <a href="#platform">Data infrastructure</a>
-          </div>
-          <div className="fx-footer__col">
-            <h4 className="fx-label">Company</h4>
-            <a href="#idea">The idea</a>
-            <a href="#who">Who we work with</a>
-            <a href="#approach">Approach</a>
-          </div>
-          <div className="fx-footer__col">
-            <h4 className="fx-label">Connect</h4>
-            <a href="https://afterwave.org">afterwave.org</a>
-          </div>
-          <div className="fx-footer__about">
-            <p>
-              Afterwave helps industry monitor robot health, test model behaviour and keep reliable evidence as
-              intelligent machines change over time.
-            </p>
-          </div>
-        </div>
-        <div className="fx-footer__bottom">
-          <div className="fx-footer__lockup">
-            <AfterwaveMark size={140} />
-          </div>
-          <div className="fx-footer__legal">
-            © 2026 Afterwave. All rights reserved.
-            <br />
-            <a href="#top">Back to top</a>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </SiteShell>
   );
 }

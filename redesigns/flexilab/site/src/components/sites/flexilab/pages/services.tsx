@@ -25,10 +25,10 @@ function Label({ children }: { children: string }) {
 function HeroCtas() {
   return (
     <div className="fx-hero__ctas fxs-ctas">
-      <Link href="/#contact" className="fx-btn fx-btn--cream">
-        Contact us
+      <BookCallButton className="fx-btn fx-btn--cream" />
+      <Link href="/about" className="fx-btn fx-btn--glass">
+        About Afterwave
       </Link>
-      <BookCallButton />
     </div>
   );
 }
