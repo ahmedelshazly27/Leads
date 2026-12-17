@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0">
+<script>
+const W=1584,H=396;
+const B8=[[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],[12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],[3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],[15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+const th=(i,j)=>(B8[j%8][i%8]+.5)/64, cl=v=>Math.max(0,Math.min(1,v));
+function dither(c,cell,fn,color){c.fillStyle=color;for(let y=0;y<H;y+=cell)for(let x=0;x<W;x+=cell){if(fn(x+cell/2,y+cell/2)>th(x/cell|0,y/cell|0))c.fillRect(x,y,cell,cell)}}
+// v: base, layers [[color, fn]], mark [back, mid, front]
+const V={
+ '09-studio-gray':{base:'#838384',layers:[['#77777a',(x,y)=>cl((y/H)*1.3-.15+Math.sin(x/210)*.05)],['#6a6a6d',(x,y)=>cl((y/H)*1.2-.45)]],mark:['#0e1011','#0e1011','#e45a47']},
+ '10-gray-to-black':{base:'#0e1011',layers:[['#5a5a5c',(x,y)=>cl(1-(y/H)*1.25+Math.sin(x/210)*.05)],['#838384',(x,y)=>cl(.6-(y/H)*1.15)]],mark:['#f6f3ec','#f6f3ec','#e45a47']},
+ '11-light-studio':{base:'#c4c4c5',layers:[['#b3b3b5',(x,y)=>cl((y/H)*1.3-.15+Math.sin(x/210)*.05)],['#a2a2a4',(x,y)=>cl((y/H)*1.2-.45)]],mark:['#0e1011','#0e1011','#e45a47']},
+ '12-graphite':{base:'#3c3c3e',layers:[['#4d4d50',(x,y)=>cl(1-(y/H)*1.25+Math.sin(x/210)*.05)],['#616164',(x,y)=>cl(.6-(y/H)*1.15)]],mark:['#f6f3ec','#f6f3ec','#e45a47']},
+ '13-warm-charcoal':{base:'#16130f',layers:[['#2c2420',(x,y)=>cl(1-(y/H)*1.25+Math.sin(x/210)*.05)],['#43352e',(x,y)=>cl(.6-(y/H)*1.15)]],mark:['#d1957e','#d1957e','#e45a47']},
+ '14-gray-terracotta':{base:'#838384',layers:[['#77777a',(x,y)=>cl((y/H)*1.3-.15+Math.sin(x/210)*.05)],['#6a6a6d',(x,y)=>cl((y/H)*1.2-.45)]],mark:['#0e1011','#0e1011','#b6665a']},
+};
+for(const [id,v] of Object.entries(V)){
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.id=id;const c=cv.getContext('2d');
+ c.fillStyle=v.base;c.fillRect(0,0,W,H);v.layers.forEach(([col,fn])=>dither(c,3,fn,col));
+ const s=30,st=15,x=W-160,y=H-150;
+ c.fillStyle=v.mark[0];c.globalAlpha=.25;c.fillRect(x,y,s,s);c.fillStyle=v.mark[1];c.globalAlpha=.55;c.fillRect(x+st,y+st,s,s);c.globalAlpha=1;c.fillStyle=v.mark[2];c.fillRect(x+2*st,y+2*st,s,s);
+ document.body.appendChild(cv);
+}
+</script>
