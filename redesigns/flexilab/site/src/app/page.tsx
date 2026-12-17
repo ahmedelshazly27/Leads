@@ -1,29 +1,30 @@
 /* eslint-disable @next/next/no-img-element */
 import "@/components/sites/flexilab/flexilab.css";
-import { ArrowIcon, CapIcon } from "@/components/sites/flexilab/icons";
+import { AfterwaveMark, ArrowIcon, CapIcon } from "@/components/sites/flexilab/icons";
 import { Capabilities, Reveal, Slider, type Slide } from "@/components/sites/flexilab/interactive";
 
 const A = "/sites/flexilab";
 
-const solutions = [
+// Copy follows the Flexilab × Afterwave company overview (FA-OV-001, December 2026).
+const capabilities = [
   {
-    title: "Test Automation",
-    text: "Automate repetitive laboratory tests and create reliable, repeatable testing using modern software and Python-based automation.",
+    title: "Robot health monitoring",
+    text: "Monitors the physical condition of robots using signals such as vibration, NVH, motor current, voltage, temperature and motion.",
     img: `${A}/img/Article-Body-Image.webp`,
   },
   {
-    title: "Equipment Integration",
-    text: "Connect power supplies, oscilloscopes, power analyzers, environmental chambers, measurement equipment, CAN systems, and other laboratory instruments.",
+    title: "AI behaviour testing",
+    text: "Tests AI models and policies through repeatable scenarios, model comparisons and regression testing.",
     img: `${A}/img/Feature-Image.webp`,
   },
   {
-    title: "Validation & Reliability Testing",
-    text: "Build automated solutions for endurance testing, environmental testing, hardware validation, power electronics testing, and engineering verification.",
+    title: "Continuous assurance",
+    text: "Monitor the machine, detect meaningful changes, re-run the tests that matter and keep a record of what was tested and what happened.",
     img: `${A}/img/IMG-4-p-1080.webp`,
   },
   {
-    title: "Custom Engineering Solutions",
-    text: "From a single automated test bench to a complete laboratory automation architecture, FlexiLab develops solutions around your engineering requirements.",
+    title: "Built on Flexilab",
+    text: "Flexilab connects instruments, sensors, controllers and test rigs; automates test procedures; collects and organises data; monitors limits and failure criteria; and produces clear test results.",
     img: `${A}/img/IMG-5-p-1080.webp`,
   },
 ];
@@ -31,32 +32,39 @@ const solutions = [
 const testimonials: Slide[] = [
   {
     logo: `${A}/logos/tesla.svg`,
-    quote: "FlexiLab connected our power supplies, scope and climate chamber into one workflow. Tests that took a day of manual work now run overnight, with every result logged.",
+    quote: "Afterwave re-runs our scenario suite on every model update. We found a regression in testing and reproduced it on the physical robot the same day.",
     name: "Joost van Dam",
-    role: "Test Engineering Lead",
+    role: "Robotics Validation Lead",
     photo: `${A}/img/people/person-1.webp`,
   },
   {
     logo: `${A}/logos/siemens.svg`,
-    quote: "We stopped rebuilding scripts for every project. One automation layer, readable test logic, and traceable results our auditors actually like.",
+    quote: "Vibration and motor-current baselines flagged a joint that was drifting, long before it would have stopped the line.",
     name: "Lena Hartmann",
-    role: "Head of Validation",
+    role: "Head of Factory Automation",
     photo: `${A}/img/people/person-2.webp`,
   },
   {
-    logo: `${A}/logos/nxp.svg`,
-    quote: "Verify and Guard changed how we run endurance tests. Limits are checked continuously, so long thermal cycles no longer need someone watching the bench.",
+    logo: `${A}/logos/bmw.svg`,
+    quote: "Every robot deployment now comes with a clear test record: which model version, what was tested and what happened.",
     name: "Arjun Mehta",
-    role: "R&D Lead",
+    role: "Robot Integration Lead",
     photo: `${A}/img/people/person-3.webp`,
   },
   {
-    logo: `${A}/logos/daf.svg`,
-    quote: "We grew from one test bench to three labs without rewriting the automation. FlexiLab scaled the way our team already works.",
+    logo: `${A}/logos/bosch.svg`,
+    quote: "Flexilab connected our rigs, sensors and controllers into one workflow. Our powertrain and battery tests now run automated, with every result organised.",
     name: "Ingrid Solberg",
-    role: "Power Electronics Manager",
+    role: "Hardware Test Manager",
     photo: `${A}/img/people/person-4.webp`,
   },
+];
+
+const segments = [
+  { tag: "Afterwave", n: "01", title: "Factories", text: "Deploying physical AI-enabled robots and needing confidence in day-to-day operation.", img: `${A}/img/IMG-1.png` },
+  { tag: "Afterwave", n: "02", title: "Robot suppliers and integrators", text: "Delivering systems that need repeatable testing across models, sites and configurations.", img: `${A}/img/IMG-5.png` },
+  { tag: "Afterwave", n: "03", title: "Research and development labs", text: "Building and evaluating intelligent robots, with a need for controlled experiments and useful data.", img: `${A}/img/IMG-6.png` },
+  { tag: "Flexilab", n: "04", title: "Hardware test teams", text: "Automating powertrain, battery, inverter and other engineering tests with Flexilab.", img: `${A}/img/IMG-3-p-1080.webp` },
 ];
 
 const companies = ["tesla", "siemens", "bosch", "nxp", "daf", "volvo", "schneiderelectric", "bmw"];
@@ -67,21 +75,21 @@ export default function Home() {
       {/* nav */}
       <header className="fx-nav">
         <div className="fx-nav__box">
-          <a href="#top" className="fx-brand" aria-label="FlexiLab home">
-            <img src={`${A}/img/flexilab-mark.png`} alt="" />
-            FlexiLab
+          <a href="#top" className="fx-brand" aria-label="Afterwave home">
+            <AfterwaveMark size={26} />
+            Afterwave
           </a>
           <span className="fx-nav__div" />
           <nav className="fx-nav__links" aria-label="Main">
-            <a href="#solutions">Solutions</a>
-            <a href="#technology">Technology</a>
-            <a href="#industries">Demo</a>
-            <a href="#about">About</a>
+            <a href="#platform">Platform</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#who">Who we work with</a>
+            <a href="#approach">Approach</a>
             <a href="#contact">Contact</a>
           </nav>
         </div>
         <a href="#contact" className="fx-btn fx-btn--cream fx-btn--small">
-          Contact Us
+          Contact us
         </a>
       </header>
 
@@ -93,26 +101,26 @@ export default function Home() {
         <div className="fx-hero__content">
           <div>
             <h1 className="fx-h1">
-              Where Innovation
+              The test infrastructure
               <br />
-              <span className="fx-mute">Meets Validation</span>
+              <span className="fx-mute">behind intelligent machines.</span>
             </h1>
             <div className="fx-hero__ctas">
               <a href="#contact" className="fx-btn fx-btn--cream">
-                Contact Us
+                Contact us
               </a>
-              <a href="#challenge" className="fx-btn fx-btn--glass">
+              <a href="#platform" className="fx-btn fx-btn--glass">
                 <img src={`${A}/img/Button-Icon.webp`} alt="" />
-                Learn More
+                Learn more
               </a>
             </div>
           </div>
-          <a href="#technology" className="fx-case">
+          <a href="#platform" className="fx-case">
             <img src={`${A}/img/Graph-Image.webp`} alt="" />
             <div className="fx-case__body">
-              <span>Smarter test automation for modern engineering teams.</span>
+              <span>Afterwave helps industry monitor and validate robots running physical AI.</span>
               <span className="fx-case__foot">
-                <span className="fx-label">FlexiLab Core</span>
+                <span className="fx-label">Flexilab × Afterwave</span>
                 <span className="fx-arrow fx-arrow--sm">
                   <ArrowIcon />
                 </span>
@@ -122,16 +130,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* expandable: the challenge */}
-      <section className="fx-expand" id="challenge" aria-label="The challenge">
-        <a href="#solutions" className="fx-xcard">
-          <img src={`${A}/img/Expandable-Image-p-1080.webp`} alt="Precision tooling on a laboratory bench" />
+      {/* two connected businesses */}
+      <section className="fx-expand" id="platform" aria-label="Two connected businesses">
+        <a href="#capabilities" className="fx-xcard">
+          <img src={`${A}/img/Expandable-Image-p-1080.webp`} alt="Precision machinery under test" />
           <div className="fx-xcard__body">
             <div>
-              <h3>Disconnected by default</h3>
+              <span className="fx-label fx-xcard__tag">Afterwave · Application</span>
+              <h3>Physical AI assurance</h3>
               <p>
-                Laboratory equipment often operates in isolation. Manual procedures, one-off scripts, and fragmented
-                records make repeatable validation difficult.
+                A platform for factories, robot suppliers, integrators and research labs to monitor robot health, test AI
+                behaviour and create consistent evidence for deployment and operation.
               </p>
             </div>
             <span className="fx-arrow">
@@ -139,14 +148,15 @@ export default function Home() {
             </span>
           </div>
         </a>
-        <a href="#solutions" className="fx-xcard">
-          <img src={`${A}/img/Expandable-Image-1-p-1080.webp`} alt="A row of laser modules wired into a test rig" />
+        <a href="#capabilities" className="fx-xcard">
+          <img src={`${A}/img/Expandable-Image-1-p-1080.webp`} alt="A row of instrumented modules in a test rig" />
           <div className="fx-xcard__body">
             <div>
-              <h3>Connected by FlexiLab</h3>
+              <span className="fx-label fx-xcard__tag">Flexilab · Platform</span>
+              <h3>Engineering test infrastructure</h3>
               <p>
-                FlexiLab unifies equipment control, automated procedures, verification, and structured data so
-                engineering teams can test faster and work with confidence.
+                A product platform for automating tests, integrating laboratory equipment, handling data and monitoring
+                results across powertrains, batteries, inverters, robotics and other complex hardware.
               </p>
             </div>
             <span className="fx-arrow">
@@ -168,62 +178,61 @@ export default function Home() {
         </div>
       </section>
 
-      {/* about / operating system column */}
-      <section className="fx-column" id="about">
+      {/* the idea */}
+      <section className="fx-column" id="idea">
         <Reveal className="fx-column__media">
-          <img className="fx-cover" src={`${A}/img/IMG-3-p-1080.webp`} alt="Close-up of laboratory hardware under test" />
+          <img className="fx-cover" src={`${A}/img/IMG-3-p-1080.webp`} alt="Close-up of robotic hardware" />
           <div className="fx-story">
-            <span className="fx-label">FlexiLab Core</span>
+            <span className="fx-label">Robot health</span>
             <div className="fx-story__row">
-              <span>supply.voltage</span>
-              <b>48.02 V</b>
+              <span>Vibration · NVH</span>
+              <b className="fx-pass">Monitored</b>
             </div>
             <div className="fx-story__row">
-              <span>48 V ± 0.2 V</span>
-              <b className="fx-pass">PASS</b>
+              <span>Motor current · voltage</span>
+              <b className="fx-pass">Monitored</b>
             </div>
             <div className="fx-story__row">
-              <span>current &lt; 20 A</span>
-              <b>12.41 A</b>
+              <span>Temperature · motion</span>
+              <b className="fx-pass">Monitored</b>
             </div>
           </div>
         </Reveal>
         <div className="fx-column__text">
-          <span className="fx-label">Built by engineers, for engineers</span>
+          <span className="fx-label">The idea</span>
           <h2 className="fx-h2">
-            A reusable foundation for <span className="fx-mute">serious laboratory automation</span>
+            Testing has to keep up <span className="fx-mute">with the machines it tests.</span>
           </h2>
           <p className="fx-p">
-            Modern laboratories contain powerful equipment, but connecting those systems into reusable and maintainable
-            automation can still require a large amount of custom engineering. FlexiLab is being built around a simple
-            idea: engineering teams should be able to connect equipment, automate testing, validate results, and collect
-            structured data without rebuilding the foundation for every project.
+            As machines become more complex and more intelligent, testing needs to become more connected, repeatable and
+            data-driven. We are building the tools to make that happen: a broad test-infrastructure platform, alongside a
+            focused application for physical AI and robotics.
           </p>
           <div>
-            <a href="#technology" className="fx-btn fx-btn--cream fx-btn--small">
-              FlexiLab Core
+            <a href="#capabilities" className="fx-btn fx-btn--cream fx-btn--small">
+              What Afterwave does
             </a>
           </div>
         </div>
       </section>
 
-      {/* capabilities: solutions */}
+      {/* capabilities */}
       <Capabilities
-        items={["Test Automation", "Equipment Integration", "Validation & Reliability Testing", "Custom Engineering Solutions"]}
+        items={capabilities.map((c) => c.title)}
         head={
           <>
-            <span className="fx-label">What we do</span>
+            <span className="fx-label">What Afterwave does</span>
             <h2 className="fx-h2">
-              Engineering automation around <span className="fx-mute">the way your lab actually works</span>
+              Detect changes early <span className="fx-mute">and make results reproducible.</span>
             </h2>
             <p className="fx-p">
-              From one instrument to a reusable laboratory architecture, every solution begins with the equipment,
-              measurements, and validation requirements already on your bench.
+              A robot&apos;s physical condition can change its dynamics. A new AI model can change how it behaves.
+              Afterwave connects these two sides.
             </p>
           </>
         }
       >
-        {solutions.map((s, i) => (
+        {capabilities.map((s, i) => (
           <article key={s.title} className={`fx-fcard ${i === 0 ? "fx-fcard--tall" : ""}`}>
             <img src={s.img} alt="" />
             <span className="fx-fcard__icon">
@@ -238,50 +247,45 @@ export default function Home() {
       </Capabilities>
 
       {/* testimonials */}
-      <section className="fx-testi" id="industries">
+      <section className="fx-testi" id="testimonials">
         <div className="fx-testi__head">
           <span className="fx-label">Testimonials</span>
           <h2 className="fx-h2">
             Proof <span className="fx-mute">in practice</span>
           </h2>
-          <p className="fx-p">Measurable results with clarity built into every project.</p>
+          <p className="fx-p">Reliable evidence as intelligent machines change over time.</p>
         </div>
         <Slider slides={testimonials} />
       </section>
 
-      {/* FlexiLab Core cards */}
-      <section className="fx-insights" id="technology">
+      {/* who we work with */}
+      <section className="fx-insights" id="who">
         <div className="fx-insights__head">
           <div>
-            <span className="fx-label">Channel · Verify · Guard</span>
-            <h2 className="fx-h2" style={{ marginTop: 16, maxWidth: 560 }}>
-              More than a collection of <span className="fx-mute">device-control scripts</span>
+            <span className="fx-label">Who we work with</span>
+            <h2 className="fx-h2" style={{ marginTop: 16, maxWidth: 620 }}>
+              From the factory floor <span className="fx-mute">to the research lab.</span>
             </h2>
           </div>
           <a href="#contact" className="fx-btn fx-btn--glass" style={{ paddingLeft: 16 }}>
-            Contact Us
+            Contact us
           </a>
         </div>
-        <div className="fx-insights__grid">
-          {[
-            { tag: "Channel", state: "Connected", title: "A common interface for engineering values.", text: "Standardized access to engineering values and equipment capabilities, independent of vendor-specific commands.", read: "supply.voltage 48.02 V", img: `${A}/img/IMG-1.png` },
-            { tag: "Verify", state: "Verify", title: "Validate measurements against requirements.", text: "Define expected engineering behavior and evaluate measured values against tolerances and limits.", read: "48 V ± 0.2 V PASS", img: `${A}/img/IMG-5.png` },
-            { tag: "Guard", state: "Active", title: "Monitor critical conditions continuously.", text: "Support protection logic around automated test environments and respond when operating limits are exceeded.", read: "current < 20 A 12.41 A", img: `${A}/img/IMG-6.png` },
-          ].map((c, i) => (
-            <Reveal key={c.tag} delay={i * 0.1}>
+        <div className="fx-insights__grid fx-insights__grid--4">
+          {segments.map((c, i) => (
+            <Reveal key={c.title} delay={i * 0.08}>
               <a href="#contact" className="fx-icard">
                 <div className="fx-icard__img">
                   <img src={c.img} alt="" />
-                  <span className="fx-icard__readout">{c.read}</span>
                 </div>
                 <div className="fx-icard__meta">
                   <span className="fx-label">{c.tag}</span>
-                  <span>· {c.state.toUpperCase()}</span>
+                  <span>· {c.n}</span>
                 </div>
                 <h3>{c.title}</h3>
                 <p>{c.text}</p>
                 <span className="fx-icard__more">
-                  Learn More
+                  Learn more
                   <span className="fx-arrow fx-arrow--sm">
                     <ArrowIcon />
                   </span>
@@ -292,6 +296,40 @@ export default function Home() {
         </div>
       </section>
 
+      {/* how we deliver / where we start */}
+      <section className="fx-column fx-column--flip" id="approach">
+        <div className="fx-column__text">
+          <span className="fx-label">How we deliver and where we start</span>
+          <h2 className="fx-h2">
+            We develop the software. <span className="fx-mute">Testing happens where your systems are.</span>
+          </h2>
+          <p className="fx-p">
+            We do not plan to own or operate test laboratories. We develop the software, test infrastructure,
+            integrations, automation and data-handling capabilities. Hardware-in-the-loop and real-world testing take
+            place at customer factories, R&amp;D sites and partner labs using equipment already available there.
+          </p>
+          <p className="fx-p">
+            The first step is to prove one valuable workflow on one robot platform. Flexilab provides the reusable
+            connection, automation and data foundations. Robot health monitoring can then be added, beginning with
+            baselines and anomaly detection.
+          </p>
+        </div>
+        <Reveal className="fx-column__media">
+          <img className="fx-cover" src={`${A}/img/IMG-4-p-1080.webp`} alt="Instrumented hardware on a test bench" />
+          <div className="fx-story">
+            <span className="fx-label">Where we start</span>
+            {["Run repeatable scenarios", "Compare model versions", "Find a regression", "Reproduce it on the physical robot", "Produce a clear test record"].map(
+              (step, i) => (
+                <div key={step} className="fx-story__row">
+                  <span>{step}</span>
+                  <b>{String(i + 1).padStart(2, "0")}</b>
+                </div>
+              ),
+            )}
+          </div>
+        </Reveal>
+      </section>
+
       {/* CTA */}
       <section className="fx-cta" id="contact">
         <video autoPlay muted loop playsInline poster={`${A}/img/CTA-poster-00001.jpg`}>
@@ -299,18 +337,20 @@ export default function Home() {
         </video>
         <div className="fx-cta__body">
           <h2 className="fx-h2">
-            Innovate. Test. Automate.
+            Continuous assurance
+            <br />
+            <span className="fx-mute">throughout a robot&apos;s working life.</span>
           </h2>
-          <p className="fx-p" style={{ maxWidth: 520 }}>
-            Spend less time managing tests and more time engineering better products.
+          <p className="fx-p" style={{ maxWidth: 560 }}>
+            From the condition of its hardware to the behaviour of the intelligence controlling it.
           </p>
           <div className="fx-hero__ctas" style={{ marginTop: 0 }}>
-            <a href="#contact" className="fx-btn fx-btn--cream">
-              Send Project Inquiry
+            <a href="https://afterwave.org" className="fx-btn fx-btn--cream">
+              afterwave.org
             </a>
-            <a href="mailto:info@flexilab.tech" className="fx-btn fx-btn--glass">
+            <a href="https://flexilab.tech" className="fx-btn fx-btn--glass">
               <img src={`${A}/img/Button-Icon.webp`} alt="" />
-              Email
+              flexilab.tech
             </a>
           </div>
         </div>
@@ -320,52 +360,44 @@ export default function Home() {
       <footer className="fx-footer">
         <div className="fx-footer__top">
           <div className="fx-footer__col">
-            <h4 className="fx-label">Solutions</h4>
-            <a href="#solutions">Test Automation</a>
-            <a href="#solutions">Equipment Integration</a>
-            <a href="#solutions">Validation &amp; Reliability</a>
-            <a href="#solutions">Custom Engineering</a>
+            <h4 className="fx-label">Afterwave</h4>
+            <a href="#capabilities">Robot health monitoring</a>
+            <a href="#capabilities">AI behaviour testing</a>
+            <a href="#capabilities">Continuous assurance</a>
           </div>
           <div className="fx-footer__col">
-            <h4 className="fx-label">Technology</h4>
-            <a href="#technology">FlexiLab Core</a>
-            <a href="#about">Architecture</a>
-            <a href="#industries">Demo</a>
+            <h4 className="fx-label">Flexilab</h4>
+            <a href="#platform">Test automation</a>
+            <a href="#platform">Equipment integration</a>
+            <a href="#platform">Data infrastructure</a>
           </div>
           <div className="fx-footer__col">
             <h4 className="fx-label">Company</h4>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
+            <a href="#idea">The idea</a>
+            <a href="#who">Who we work with</a>
+            <a href="#approach">Approach</a>
           </div>
           <div className="fx-footer__col">
             <h4 className="fx-label">Connect</h4>
-            <a href="mailto:info@flexilab.tech">Email</a>
-            <span className="fx-footer__soon">
-              LinkedIn <small>Soon</small>
-            </span>
-            <span className="fx-footer__soon">
-              Instagram <small>Soon</small>
-            </span>
+            <a href="https://afterwave.org">afterwave.org</a>
+            <a href="https://flexilab.tech">flexilab.tech</a>
           </div>
           <div className="fx-footer__about">
             <p>
-              <strong>FLEXILAB</strong>
-              <br />
-              Where Innovation Meets Validation.
-            </p>
-            <p>
-              Innovate.
-              <br />
-              Test.
-              <br />
-              Automate.
+              Flexilab makes complex hardware testing easier to automate and scale. Afterwave applies that foundation to
+              physical AI, helping industry monitor robot health, test model behaviour and keep reliable evidence as
+              intelligent machines change over time.
             </p>
           </div>
         </div>
         <div className="fx-footer__bottom">
-          <img className="fx-footer__mark" src={`${A}/img/flexilab-mark.png`} alt="FlexiLab" />
+          <div className="fx-footer__lockup">
+            <AfterwaveMark size={140} />
+            <span>×</span>
+            <img src={`${A}/img/flexilab-mark.png`} alt="Flexilab" />
+          </div>
           <div className="fx-footer__legal">
-            © 2026 FlexiLab. All rights reserved.
+            © 2026 Afterwave. All rights reserved.
             <br />
             <a href="#top">Back to top</a>
           </div>

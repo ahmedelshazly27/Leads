@@ -61,7 +61,7 @@ export function Capabilities({
     return () => io.disconnect();
   }, []);
   return (
-    <section className="fx-caps" id="solutions">
+    <section className="fx-caps" id="capabilities">
       <div className="fx-caps__left">
         {head}
         <ul className="fx-caps__list">

@@ -43,3 +43,25 @@ export function LinkedInIcon() {
     </svg>
   );
 }
+
+// Afterwave Impact mark (WV-06) in a square frame, as on the company overview cover.
+const IMPACT: [number, number, number, number][] = [
+  [7, 4, 2, 1], [7, 11, 2, 1], [4, 7, 1, 2], [11, 7, 1, 2],
+  [4, 4, 1, 1], [11, 4, 1, 1], [4, 11, 1, 1], [11, 11, 1, 1],
+  [7, 1, 2, 1], [7, 14, 2, 1], [1, 7, 1, 2], [14, 7, 1, 2],
+  [2, 2, 1, 1], [13, 2, 1, 1], [2, 13, 1, 1], [13, 13, 1, 1],
+];
+
+export function AfterwaveMark({ size = 28, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true" className={className}>
+      <rect x="0.75" y="0.75" width="18.5" height="18.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <g fill="currentColor" transform="translate(2 2)">
+        {IMPACT.map(([x, y, w, h], i) => (
+          <rect key={i} x={x} y={y} width={w} height={h} />
+        ))}
+      </g>
+      <rect x="9" y="9" width="2" height="2" fill="#e45a47" />
+    </svg>
+  );
+}

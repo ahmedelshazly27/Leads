@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FlexiLab | Engineering Test Automation",
+  title: "Afterwave | Physical AI assurance",
   description:
-    "FlexiLab helps engineering teams connect laboratory equipment, automate testing, validate measurements, and build reusable test systems.",
+    "Afterwave helps industry monitor and validate robots running physical AI, built on Flexilab's engineering test infrastructure.",
   robots: { index: false, follow: false },
 };
 

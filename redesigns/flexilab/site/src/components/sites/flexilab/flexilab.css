@@ -270,7 +270,7 @@
   align-items: flex-end;
 }
 .fx-hero__content .fx-h1 {
-  max-width: 680px;
+  max-width: 820px;
 }
 .fx-hero__ctas {
   display: flex;
@@ -1197,4 +1197,55 @@
 }
 .fx-slide__logo {
   height: 32px;
+}
+
+/* Afterwave rebrand additions */
+.fx-brand svg {
+  color: #fff;
+}
+.fx-xcard__tag {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.fx-insights__grid--4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.fx-insights__grid--4 .fx-icard {
+  height: 480px;
+}
+.fx-insights__grid--4 .fx-icard__img {
+  height: 220px;
+}
+.fx-column--flip {
+  grid-template-columns: 1fr 678px;
+}
+.fx-column--flip .fx-column__text {
+  gap: 20px;
+}
+.fx-footer__lockup {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  color: var(--text);
+}
+.fx-footer__lockup span {
+  font-family: "Geist Mono Variable", monospace;
+  font-size: 18px;
+  color: var(--muted);
+}
+.fx-footer__lockup img {
+  width: 140px;
+  height: 140px;
+  mix-blend-mode: screen;
+}
+@media (max-width: 991px) {
+  .fx-insights__grid--4,
+  .fx-column--flip {
+    grid-template-columns: 1fr;
+  }
+  .fx-footer__lockup svg,
+  .fx-footer__lockup img {
+    width: 80px;
+    height: 80px;
+  }
 }
