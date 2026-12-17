@@ -6,23 +6,23 @@ import { useOS } from "./store";
 import { AppBadge, Card, CoTag, Empty, FileIcon, firstName, Ico, Label } from "./ui";
 
 export function Docs() {
-  const { scope } = useOS();
+  const { scope, docs } = useOS();
   const cos = (Object.keys(D.taxonomy) as D.Co[]).filter((c) => D.inScope(scope, c));
   const [path, setPath] = useState<{ co: D.Co | null; cat: string | null }>({ co: null, cat: null });
   const [q, setQ] = useState("");
-  const [sel, setSel] = useState<string | null>(D.docs[0].name);
+  const [sel, setSel] = useState<string | null>(docs[0].name);
   const list = useMemo(
     () =>
-      D.docs.filter(
+      docs.filter(
         (f) =>
           D.inScope(scope, f.co) &&
           (!path.co || f.co === path.co) &&
           (!path.cat || f.cat === path.cat) &&
           (q === "" || `${f.name} ${f.summary} ${f.linked ?? ""}`.toLowerCase().includes(q.toLowerCase())),
       ),
-    [scope, path, q],
+    [docs, scope, path, q],
   );
-  const doc = D.docs.find((f) => f.name === sel && list.includes(f)) ?? list[0];
+  const doc = docs.find((f) => f.name === sel && list.includes(f)) ?? list[0];
 
   return (
     <div className="fxw-docs">
@@ -38,7 +38,7 @@ export function Docs() {
             {D.taxonomy[c].map((cat) => (
               <button key={cat} type="button" className="fxw-tree__item fxw-tree__cat" data-active={path.co === c && path.cat === cat} onClick={() => setPath({ co: c, cat })}>
                 {cat}
-                <span>{D.docs.filter((f) => f.co === c && f.cat === cat).length || ""}</span>
+                <span>{docs.filter((f) => f.co === c && f.cat === cat).length || ""}</span>
               </button>
             ))}
           </div>

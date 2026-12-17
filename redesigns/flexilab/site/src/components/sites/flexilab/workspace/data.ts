@@ -60,7 +60,7 @@ export const leads: Lead[] = [
   { id: "l3", org: "Ostrava Drives", contact: "Petr Novák", source: "Referral · Atlas", owner: null, created: "Dec 09", note: "Needs HIL bench for motor controllers", co: "flexilab" },
 ];
 
-export type Org = { name: string; type: "Customer" | "Prospect" | "Supplier" | "Partner"; co: Co; contacts: string[]; lastTouch: string };
+export type Org = { name: string; type: "Customer" | "Prospect" | "Supplier" | "Partner"; co: Co; contacts: string[]; lastTouch: string; domain?: string; industry?: string };
 export const orgs: Org[] = [
   { name: "Atlas Integrators", type: "Customer", co: "flexilab", contacts: ["Tom Lindqvist", "Ana Ruiz"], lastTouch: "Dec 14" },
   { name: "Nordwerk Automotive", type: "Customer", co: "afterwave", contacts: ["Sanne de Graaf", "Felix Brandt"], lastTouch: "Today" },
@@ -121,12 +121,15 @@ export const purchaseOrders = [
   { po: "PO-0312", vendor: "Universal Robots", item: "UR10e test arm (lab)", amount: 41500, status: "Quote received", co: "afterwave" as Co },
   { po: "PO-0313", vendor: "dSPACE", item: "HIL licence renewal", amount: 9800, status: "Awaiting approval", co: "flexilab" as Co },
 ];
-export const companyAssets = [
-  { name: "GPU workstation ×2", kind: "Hardware", co: "afterwave" as Co, cost: 14800, renews: "—" },
-  { name: "Inverter HIL rig", kind: "Hardware", co: "flexilab" as Co, cost: 62000, renews: "—" },
-  { name: "Azure subscription", kind: "Cloud", co: "afterwave" as Co, cost: 3870, renews: "Monthly" },
-  { name: "SolidWorks ×2", kind: "Software", co: "flexilab" as Co, cost: 9200, renews: "Mar 2027" },
-  { name: "Microsoft 365 ×6", kind: "Software", co: "shared" as Co, cost: 264, renews: "Monthly" },
+export const assetKinds = ["Hardware", "Test equipment", "Robot", "Software", "Cloud", "Vehicle"] as const;
+export type AssetItem = { id: string; name: string; kind: (typeof assetKinds)[number]; co: Co; cost: number; renews: string; holder?: string; location?: string; serial?: string; project?: string; source?: string };
+export const companyAssets: AssetItem[] = [
+  { id: "AS-001", name: "GPU workstation ×2", kind: "Hardware", co: "afterwave", cost: 14800, renews: "—", holder: "mei", location: "Eindhoven office" },
+  { id: "AS-002", name: "Inverter HIL rig", kind: "Test equipment", co: "flexilab", cost: 62000, renews: "—", location: "Lab Unit 4B", serial: "HIL-07", project: "p2" },
+  { id: "AS-003", name: "UR5e demo arm", kind: "Robot", co: "afterwave", cost: 28500, renews: "—", holder: "lena", location: "Lab Unit 4B", serial: "UR5E-20231884" },
+  { id: "AS-004", name: "Azure subscription", kind: "Cloud", co: "afterwave", cost: 3870, renews: "Monthly" },
+  { id: "AS-005", name: "SolidWorks ×2", kind: "Software", co: "flexilab", cost: 9200, renews: "Mar 2027", holder: "omar" },
+  { id: "AS-006", name: "Microsoft 365 ×6", kind: "Software", co: "shared", cost: 264, renews: "Monthly" },
 ];
 export type Ico = { id: string; from: "flexilab" | "afterwave"; to: "flexilab" | "afterwave"; desc: string; amount: number; month: string; status: "Pending approval" | "Approved" | "Invoiced" };
 export const intercompany: Ico[] = [
@@ -155,35 +158,48 @@ export type Project = {
   risks: { text: string; level: "high" | "mid" | "low" }[];
   channel: string;
   folder: string;
+  team?: string[];
+  start?: string;
+  end?: string;
+  connections?: { teams: boolean; onedrive: boolean; planner?: boolean };
 };
+export const services = ["Robot health monitoring", "AI behaviour testing", "Test infrastructure", "Internal"] as const;
+export const milestoneTemplates: Record<string, string[]> = {
+  "Robot health monitoring": ["Kick-off & site survey", "Sensors installed", "Baseline captured", "Thresholds agreed", "Pilot report"],
+  "AI behaviour testing": ["Kick-off & scope", "Scenario library v1", "First regression run", "Nightly regression live", "Handover"],
+  "Test infrastructure": ["Kick-off", "Rig design review", "Build & integration", "Factory acceptance test", "Site acceptance test"],
+  Internal: ["Kick-off", "First release", "Rollout"],
+};
+export const folderTemplate = ["01 Contracts & SOW", "02 Technical", "03 Data", "04 Deliverables", "05 Meetings"];
+export const teamsTeams: Record<Co, string> = { afterwave: "Afterwave", flexilab: "Flexilab Engineering", shared: "Founders" };
 export const projects: Project[] = [
   {
     id: "p1", name: "Nordwerk weld-cell pilot", co: "afterwave", customer: "Nordwerk Automotive", pm: "lena", service: "Robot health monitoring", budget: 31000, spent: 27400, revenue: 42000, progress: 64, health: "At risk",
     milestones: [{ name: "Sensors installed", due: "Nov 10", done: true }, { name: "Baseline captured", due: "Nov 28", done: true }, { name: "Anomaly thresholds agreed", due: "Dec 19", done: false }, { name: "Final pilot report", due: "Jan 30", done: false }],
     deliverables: ["Baseline report v3", "Threshold spec", "Pilot report"],
     risks: [{ text: "RB-1047 drift may be firmware, not wear — could undermine detection claim", level: "high" }, { text: "CMMS integration depends on Nordwerk IT", level: "mid" }],
-    channel: "Nordwerk pilot", folder: "Afterwave › Customers › Nordwerk",
+    channel: "Nordwerk pilot", folder: "Afterwave › Customers › Nordwerk", team: ["lena", "ismail", "ahmed", "omar"], start: "Nov 03", end: "Jan 30", connections: { teams: true, onedrive: true },
   },
   {
     id: "p2", name: "Atlas HIL rig integration", co: "flexilab", customer: "Atlas Integrators", pm: "omar", service: "Test infrastructure", budget: 180000, spent: 41000, revenue: 540000, progress: 22, health: "On track",
     milestones: [{ name: "Kick-off", due: "Dec 07", done: true }, { name: "Rig design review", due: "Jan 12", done: false }, { name: "Factory acceptance test", due: "Mar 14", done: false }],
     deliverables: ["Rig design pack", "FAT protocol"],
     risks: [{ text: "Force-sensor lead time 6 weeks", level: "mid" }],
-    channel: "Engineering", folder: "Flexilab › Customers › Atlas",
+    channel: "Engineering", folder: "Flexilab › Customers › Atlas", team: ["omar", "ismail", "yusuf"], start: "Dec 07", end: "Mar 14", connections: { teams: true, onedrive: true },
   },
   {
     id: "p3", name: "Halden policy regression suite", co: "afterwave", customer: "Halden Robotics", pm: "mei", service: "AI behaviour testing", budget: 60000, spent: 18200, revenue: 0, progress: 47, health: "Blocked",
     milestones: [{ name: "Scenario library v1", due: "Dec 05", done: true }, { name: "SOW signed", due: "Dec 20", done: false }, { name: "Nightly regression live", due: "Feb 20", done: false }],
     deliverables: ["Scenario library", "Regression dashboard"],
     risks: [{ text: "Work started before SOW signature", level: "high" }],
-    channel: "Engineering", folder: "Afterwave › Customers › Halden",
+    channel: "Engineering", folder: "Afterwave › Customers › Halden", team: ["mei", "ismail"], start: "Nov 17", end: "Feb 20", connections: { teams: true, onedrive: false },
   },
   {
     id: "p4", name: "Company OS rollout", co: "shared", customer: "Internal", pm: "yusuf", service: "Internal", budget: 15000, spent: 3100, revenue: 0, progress: 30, health: "On track",
     milestones: [{ name: "Entra app registered", due: "Dec 10", done: true }, { name: "Microsoft 365 sync", due: "Dec 31", done: false }, { name: "Agents with approvals", due: "Feb 28", done: false }],
     deliverables: ["Working authenticated app", "Unified comms workspace"],
     risks: [{ text: "Tenant setup undecided (one vs two tenants)", level: "mid" }],
-    channel: "General", folder: "Shared › Founders",
+    channel: "General", folder: "Shared › Founders", team: ["yusuf", "ahmed", "ismail"], start: "Dec 01", end: "Feb 28", connections: { teams: true, onedrive: true },
   },
 ];
 export const tasks: Task[] = [

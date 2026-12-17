@@ -7,21 +7,44 @@ import { useOS } from "./store";
 import { AppBadge, Avatar, Card, CoTag, Empty, FileIcon, firstName, Ico, Label, Pill } from "./ui";
 
 export function Projects() {
-  const { scope, focus, tasks, setTasks, chans, log, go } = useOS();
-  const list = D.projects.filter((p) => D.inScope(scope, p.co));
-  const [sel, setSel] = useState<string>(focus && D.projects.some((p) => p.id === focus) ? focus : list[0]?.id ?? "p1");
+  const { scope, focus, tasks, setTasks, chans, setChans, log, go, notify, projects, setProjects, docs, setDocs, openCreate } = useOS();
+  const list = projects.filter((p) => D.inScope(scope, p.co));
+  const [sel, setSel] = useState<string>(focus && projects.some((p) => p.id === focus) ? focus : list[0]?.id ?? "p1");
+  const [busy, setBusy] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [owner, setOwner] = useState("ismail");
-  const p = D.projects.find((x) => x.id === sel) ?? D.projects[0];
+  const p = projects.find((x) => x.id === sel) ?? projects[0];
   const pt = tasks.filter((t) => t.project === p.id);
   const chan = chans.find((c) => c.name === p.channel);
-  const files = D.docs.filter((f) => f.linked === p.name || f.linked === p.customer);
+  const files = docs.filter((f) => f.linked === p.name || f.linked === p.customer);
   const meetings = D.events.filter((e) => e.who === p.customer);
+  const conn = p.connections ?? { teams: true, onedrive: true };
+  const folderPath = `${D.companies[p.co].name} › Customers › ${p.customer} › ${p.name}`;
+  const connect = (what: "teams" | "onedrive") => {
+    setBusy(what);
+    window.setTimeout(() => {
+      if (what === "teams") {
+        const name = `${p.customer.split(" ")[0]} · ${p.service.split(" ")[0].toLowerCase()}`;
+        setChans((l) => [...l, { id: `c${p.id}`, name, unread: 0, co: p.co, msgs: [{ who: p.pm, text: `Channel connected to ${p.name}. Files: ${p.folder}`, time: "Now" }] }]);
+        setProjects((l) => l.map((x) => (x.id === p.id ? { ...x, channel: name, connections: { ...conn, teams: true } } : x)));
+      } else {
+        setProjects((l) => l.map((x) => (x.id === p.id ? { ...x, folder: folderPath, connections: { ...conn, onedrive: true } } : x)));
+        setDocs((l) => [{ name: `Project brief — ${p.name}.docx`, type: "docx", modified: "Just now", by: p.pm, size: "42 KB", co: p.co, cat: "Customers", version: "v0.1", linked: p.name, summary: "Generated from template when the folder was created.", ai: true }, ...l]);
+      }
+      log({ actor: "Ahmed El Shazly", action: what === "teams" ? `Created Teams channel for ${p.name}` : `Created OneDrive folder for ${p.name}`, accessed: what === "teams" ? `Teams · ${D.teamsTeams[p.co]} (delegated)` : "OneDrive (delegated)", changed: what === "teams" ? "Channel, members" : "Folder, 5 subfolders, sharing", approval: "User action" });
+      notify(what === "teams" ? "Teams channel created and members added" : "OneDrive folder created and shared");
+      setBusy(null);
+    }, 900);
+  };
   const margin = p.revenue ? Math.round(((p.revenue - p.budget) / p.revenue) * 100) : null;
 
   return (
     <div className="fxw-projects">
       <div className="fxw-plist">
+        <button type="button" className="fxw-pnew" onClick={() => openCreate("project")}>
+          <Ico name="plus" size={14} /> New project
+          <span>Onboarding, Teams channel & OneDrive folder</span>
+        </button>
         {list.map((x) => (
           <button key={x.id} type="button" className="fxw-pcard" data-active={x.id === sel} onClick={() => setSel(x.id)}>
             <div className="fxw-pcard__top">
@@ -74,6 +97,57 @@ export function Projects() {
               <b>{margin === null ? "—" : `${margin}%`}</b>
             </div>
           </div>
+        </Card>
+
+        <Card title="Connections" action={<span className="fxw-sub">Microsoft 365 · delegated</span>}>
+          <ul className="fxw-conns">
+            <li data-ok={conn.teams}>
+              <AppBadge app="teams" size={26} />
+              <div>
+                <b>Teams channel</b>
+                <span>{conn.teams ? `# ${p.channel} · ${D.teamsTeams[p.co]}` : "Not connected"}</span>
+              </div>
+              {conn.teams ? (
+                <Pill s="Connected" />
+              ) : (
+                <button type="button" className="fxw-btn fxw-btn--xs" disabled={busy !== null} onClick={() => connect("teams")}>
+                  {busy === "teams" ? "Creating…" : "Create channel"}
+                </button>
+              )}
+            </li>
+            <li data-ok={conn.onedrive}>
+              <AppBadge app="onedrive" size={26} />
+              <div>
+                <b>OneDrive folder</b>
+                <span className="mono">{conn.onedrive ? p.folder : "Not connected · files are not being collected"}</span>
+              </div>
+              {conn.onedrive ? (
+                <Pill s="Connected" />
+              ) : (
+                <button type="button" className="fxw-btn fxw-btn--xs" disabled={busy !== null} onClick={() => connect("onedrive")}>
+                  {busy === "onedrive" ? "Creating…" : "Create folder"}
+                </button>
+              )}
+            </li>
+            <li data-ok>
+              <AppBadge app="calendar" size={26} />
+              <div>
+                <b>Meetings</b>
+                <span>Matched by customer · {meetings.length} linked</span>
+              </div>
+              <Pill s="Connected" />
+            </li>
+            <li data-ok>
+              <AppBadge app="crm" size={26} />
+              <div>
+                <b>Team</b>
+                <span>{(p.team ?? [p.pm]).map((id) => firstName(id)).join(", ")}</span>
+              </div>
+              <button type="button" className="fxw-btn fxw-btn--xs" onClick={() => openCreate("task", { project: p.id })}>
+                <Ico name="plus" size={12} /> Task
+              </button>
+            </li>
+          </ul>
         </Card>
 
         <div className="fxw-cards2">

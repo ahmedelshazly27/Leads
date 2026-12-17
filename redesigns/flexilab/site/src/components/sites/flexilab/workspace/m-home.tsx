@@ -61,7 +61,7 @@ export function ApprovalCard({ a, compact }: { a: D.Approval; compact?: boolean 
 }
 
 export function Home() {
-  const { scope, deals, tasks, approvals, go, openAsk } = useOS();
+  const { scope, deals, tasks, approvals, projects, go, openAsk } = useOS();
   const sc = (co: D.Co) => D.inScope(scope, co);
   const today = D.events.filter((e) => e.day === D.TODAY_IDX && sc(e.co));
   const myTasks = tasks.filter((t) => !t.done && sc(t.co));
@@ -100,7 +100,7 @@ export function Home() {
         {cos.map((c) => {
           const f = D.finance[c];
           const pipe = deals.filter((d) => d.co === c && d.stage !== "Won").reduce((n, d) => n + d.value, 0);
-          const pr = D.projects.filter((p) => p.co === c);
+          const pr = projects.filter((p) => p.co === c);
           const rw = runway(c);
           return (
             <Card key={c} title={`${D.companies[c].name} · health`} action={<span className="fxw-sub">{D.companies[c].tag}</span>}>

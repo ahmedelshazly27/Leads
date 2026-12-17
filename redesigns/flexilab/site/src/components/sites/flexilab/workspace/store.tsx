@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import * as D from "./data";
 
+export type Creatable = "project" | "deal" | "lead" | "org" | "asset" | "task";
+export type Asset = D.AssetItem;
 export type View = "home" | "ai" | "crm" | "erp" | "projects" | "people" | "inbox" | "calendar" | "teams" | "docs" | "gov";
 
 type Store = {
@@ -20,8 +22,20 @@ type Store = {
   approvals: D.Approval[];
   request: (a: Omit<D.Approval, "id" | "status">) => void;
   decide: (id: string, s: "approved" | "rejected") => void;
+  projects: D.Project[];
+  setProjects: (f: (d: D.Project[]) => D.Project[]) => void;
+  orgs: D.Org[];
+  setOrgs: (f: (d: D.Org[]) => D.Org[]) => void;
+  assets: D.AssetItem[];
+  setAssets: (f: (d: D.AssetItem[]) => D.AssetItem[]) => void;
+  docs: D.FileItem[];
+  setDocs: (f: (d: D.FileItem[]) => D.FileItem[]) => void;
+  create: { kind: Creatable; preset?: Record<string, string> } | null;
+  openCreate: (kind: Creatable, preset?: Record<string, string>) => void;
+  closeCreate: () => void;
   ic: D.Ico[];
   pos: typeof D.purchaseOrders;
+  setPos: (f: (d: typeof D.purchaseOrders) => typeof D.purchaseOrders) => void;
   audit: D.Audit[];
   log: (a: Omit<D.Audit, "t">) => void;
   chans: typeof D.channels;
@@ -58,6 +72,11 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasksS] = useState(D.tasks);
   const [approvals, setApprovals] = useState(D.approvals);
   const [ic, setIc] = useState(D.intercompany);
+  const [projects, setProjectsS] = useState(D.projects);
+  const [orgs, setOrgsS] = useState(D.orgs);
+  const [assets, setAssetsS] = useState(D.companyAssets);
+  const [docs, setDocsS] = useState(D.docs);
+  const [create, setCreate] = useState<Store["create"]>(null);
   const [pos, setPos] = useState(D.purchaseOrders);
   const [audit, setAudit] = useState(D.audit);
   const [chans, setChansS] = useState(D.channels);
@@ -119,8 +138,20 @@ export function OSProvider({ children }: { children: ReactNode }) {
       approvals,
       request,
       decide,
+      projects,
+      setProjects: (f) => setProjectsS(f),
+      orgs,
+      setOrgs: (f) => setOrgsS(f),
+      assets,
+      setAssets: (f) => setAssetsS(f),
+      docs,
+      setDocs: (f) => setDocsS(f),
+      create,
+      openCreate: (kind, preset) => setCreate({ kind, preset }),
+      closeCreate: () => setCreate(null),
       ic,
       pos,
+      setPos: (f) => setPos(f),
       audit,
       log,
       chans,
@@ -133,7 +164,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       openAsk: (q = "") => setAsk({ open: true, q }),
       closeAsk: () => setAsk({ open: false, q: "" }),
     }),
-    [scope, nav, deals, leads, tasks, approvals, request, decide, ic, pos, audit, log, chans, levels, toast, notify, ask],
+    [scope, nav, deals, leads, tasks, approvals, request, decide, projects, orgs, assets, docs, create, ic, pos, audit, log, chans, levels, toast, notify, ask],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

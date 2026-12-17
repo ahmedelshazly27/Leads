@@ -9,7 +9,7 @@ import { AppBadge, Card, CoTag, Empty, Ico, Label, Pill, Tabs } from "./ui";
 
 /* Weekly founder briefing (Executive agent). Every line links to its source record. */
 export function Briefing() {
-  const { deals, leads, tasks, approvals, go } = useOS();
+  const { deals, leads, tasks, approvals, projects, go } = useOS();
   const sec = (title: string, rows: { t: string; v?: View; f?: string }[]) => (
     <section className="fxw-brief__sec">
       <Label>{title}</Label>
@@ -44,7 +44,7 @@ export function Briefing() {
         { t: "Halden moved to Proposal. SOW redlines are with us and overdue.", v: "crm" },
         { t: `${leads.filter((l) => !l.owner).length} leads have no owner.`, v: "crm", f: "Leads" },
       ])}
-      {sec("Project progress", D.projects.map((p) => ({ t: `${p.name}: ${p.progress}% · ${p.health}${p.health !== "On track" ? ` (${p.risks[0].text})` : ""}`, v: "projects" as View, f: p.id })))}
+      {sec("Project progress", projects.map((p) => ({ t: `${p.name}: ${p.progress}% · ${p.health}${p.health !== "On track" ? ` (${p.risks[0].text})` : ""}`, v: "projects" as View, f: p.id })))}
       {sec("Important communications", [
         { t: "Nordwerk wants thresholds agreed and a quote for Line C.", v: "inbox", f: "m1" },
         { t: "New inbound lead: Rhein Robotics (cobot validation, proposal by Jan 15).", v: "inbox", f: "m0" },

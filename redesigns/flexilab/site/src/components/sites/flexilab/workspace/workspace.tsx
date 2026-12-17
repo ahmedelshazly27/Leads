@@ -12,7 +12,8 @@ import { Erp } from "./m-erp";
 import { Home } from "./m-home";
 import { People } from "./m-people";
 import { Projects } from "./m-projects";
-import { OSProvider, useOS, type View } from "./store";
+import { CreateModal } from "./create";
+import { OSProvider, useOS, type Creatable, type View } from "./store";
 import { AppBadge, appName, Avatar, CoTag, Ico, Label } from "./ui";
 
 const nav: { id: View; label: string; group: string; n: string; app?: string; ico?: string }[] = [
@@ -44,7 +45,7 @@ export function Workspace() {
 }
 
 function Shell() {
-  const { view, go, scope, setScope, approvals, chans, toast, ask, openAsk, closeAsk } = useOS();
+  const { view, focus, go, scope, setScope, approvals, chans, toast, ask, openAsk, closeAsk, create } = useOS();
   const pending = approvals.filter((a) => a.status === "pending").length;
   const badge: Partial<Record<View, number>> = {
     ai: pending,
@@ -115,6 +116,7 @@ function Shell() {
                 </button>
               ))}
             </div>
+            <NewMenu />
             <button type="button" className="fxw-search fxw-search--btn" onClick={() => openAsk()}>
               <Ico name="spark" />
               <span>Ask or search…</span>
@@ -130,7 +132,7 @@ function Shell() {
           </div>
         </header>
 
-        <div className="fxw-body" key={`${view}-${scope}`}>
+        <div className="fxw-body" key={`${view}-${scope}-${focus ?? ""}`}>
           {view === "home" && <Home />}
           {view === "ai" && <AICenter />}
           {view === "crm" && <Crm />}
@@ -146,6 +148,7 @@ function Shell() {
       </main>
 
       {ask.open && <AskPalette initial={ask.q} />}
+      {create && <CreateModal />}
       {toast && (
         <div className="fxw-toast" role="status">
           <Ico name="check" size={14} /> {toast}
@@ -155,24 +158,65 @@ function Shell() {
   );
 }
 
+function NewMenu() {
+  const { openCreate } = useOS();
+  const [open, setOpen] = useState(false);
+  const items: [Creatable, string, string][] = [
+    ["project", "Project", "Onboard, create Teams channel & OneDrive folder"],
+    ["deal", "Opportunity", "Add to the CRM pipeline"],
+    ["lead", "Lead", "Capture with duplicate check"],
+    ["org", "Organization", "Customer, supplier or partner"],
+    ["asset", "Asset", "Hardware, equipment, software, cloud"],
+    ["task", "Task", "Assign to someone, optionally on a project"],
+  ];
+  return (
+    <div className="fxw-new">
+      <button type="button" className="fx-btn fx-btn--cream fx-btn--small" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Ico name="plus" size={14} /> New
+      </button>
+      {open && (
+        <>
+          <button type="button" className="fxw-new__scrim" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <div className="fxw-new__menu" role="menu">
+            {items.map(([k, t, d]) => (
+              <button
+                key={k}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  openCreate(k);
+                }}
+              >
+                <b>{t}</b>
+                <span>{d}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 /* ---------- unified search + natural-language commands ---------- */
 type Hit = { src: string; title: string; sub: string; co: D.Co; view: View; focus?: string };
-function buildIndex(chans: typeof D.channels, deals: D.Deal[]): Hit[] {
+function buildIndex(chans: typeof D.channels, deals: D.Deal[], projects: D.Project[], docs: D.FileItem[]): Hit[] {
   return [
     ...D.mails.map((m) => ({ src: "outlook", title: m.subject, sub: `${m.from} · ${m.body}`, co: m.co, view: "inbox" as View, focus: m.id })),
     ...chans.flatMap((c) => c.msgs.map((m) => ({ src: "teams", title: `# ${c.name} · ${D.byId(m.who).name}`, sub: m.text, co: c.co, view: "teams" as View, focus: c.id }))),
     ...D.events.map((e) => ({ src: "calendar", title: e.title, sub: `${D.weekDays[e.day]} · ${e.who}${e.id === "e7" ? ` · ${D.meetingIntel.e7.summary}` : D.eventNotes[e.id] ? ` · ${D.eventNotes[e.id]}` : ""}`, co: e.co, view: "calendar" as View, focus: e.id })),
-    ...D.docs.map((f) => ({ src: "onedrive", title: f.name, sub: f.summary, co: f.co, view: "docs" as View })),
+    ...docs.map((f) => ({ src: "onedrive", title: f.name, sub: f.summary, co: f.co, view: "docs" as View })),
     ...deals.map((d) => ({ src: "crm", title: `${d.company} · ${d.stage}`, sub: `${d.service} · ${D.eur(d.value)} · ${d.contact}`, co: d.co, view: "crm" as View })),
-    ...D.projects.map((p) => ({ src: "projects", title: p.name, sub: `${p.customer} · ${p.service} · ${p.risks.map((r) => r.text).join(" ")}`, co: p.co, view: "projects" as View, focus: p.id })),
+    ...projects.map((p) => ({ src: "projects", title: p.name, sub: `${p.customer} · ${p.service} · ${p.risks.map((r) => r.text).join(" ")}`, co: p.co, view: "projects" as View, focus: p.id })),
   ];
 }
 
 function AskPalette({ initial }: { initial: string }) {
-  const { closeAsk, go, chans, deals, leads, scope, log } = useOS();
+  const { closeAsk, go, chans, deals, leads, scope, log, projects, docs } = useOS();
   const [q, setQ] = useState(initial);
   const [run, setRun] = useState(initial.length > 0);
-  const idx = useMemo(() => buildIndex(chans, deals), [chans, deals]);
+  const idx = useMemo(() => buildIndex(chans, deals, projects, docs), [chans, deals, projects, docs]);
   const ql = q.toLowerCase();
   const terms = ql.split(/\s+/).filter((w) => w.length > 2);
   const hits = terms.length

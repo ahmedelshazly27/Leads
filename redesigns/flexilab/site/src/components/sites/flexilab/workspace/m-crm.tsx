@@ -18,8 +18,8 @@ export function gtmActions(deals: D.Deal[], leads: D.Lead[]) {
 }
 
 export function Crm() {
-  const { scope, focus, deals, setDeals, leads, setLeads, log, notify } = useOS();
-  const [tab, setTab] = useState<(typeof TABS)[number]>(focus === "Leads" ? "Leads" : "Pipeline");
+  const { scope, focus, deals, setDeals, leads, setLeads, orgs, docs, log, notify, openCreate } = useOS();
+  const [tab, setTab] = useState<(typeof TABS)[number]>(TABS.find((t) => t === focus) ?? "Pipeline");
   const [sel, setSel] = useState<string | null>(null);
   const [svc, setSvc] = useState("All");
   const sd = deals.filter((d) => D.inScope(scope, d.co));
@@ -68,7 +68,20 @@ export function Crm() {
         </ol>
       </Card>
 
-      <Tabs tabs={TABS} value={tab} onChange={setTab} />
+      <div className="fxw-tabbar">
+        <Tabs tabs={TABS} value={tab} onChange={setTab} />
+        <div className="fxw-tabbar__actions">
+          <button type="button" className="fxw-btn fxw-btn--xs" onClick={() => openCreate("org")}>
+            <Ico name="plus" size={12} /> Organization
+          </button>
+          <button type="button" className="fxw-btn fxw-btn--xs" onClick={() => openCreate("lead")}>
+            <Ico name="plus" size={12} /> Lead
+          </button>
+          <button type="button" className="fx-btn fx-btn--cream fx-btn--small" onClick={() => openCreate("deal")}>
+            <Ico name="plus" size={12} /> Opportunity
+          </button>
+        </div>
+      </div>
 
       {tab === "Pipeline" && (
         <>
@@ -201,7 +214,7 @@ export function Crm() {
               </tr>
             </thead>
             <tbody>
-              {D.orgs
+              {orgs
                 .filter((o) => D.inScope(scope, o.co))
                 .map((o) => (
                   <tr key={o.name}>
@@ -342,6 +355,18 @@ export function Crm() {
                 <b className="fxw-sm">{deal.next}</b>
               </div>
             </div>
+            {(deal.stage === "Won" || deal.stage === "Pilot") && (
+              <button
+                type="button"
+                className="fx-btn fx-btn--cream fx-btn--small"
+                onClick={() => {
+                  setSel(null);
+                  openCreate("project", { deal: deal.id });
+                }}
+              >
+                <Ico name="spark" size={14} /> Onboard as project
+              </button>
+            )}
             <Label>Meeting & communication history</Label>
             <ul className="fxw-list">
               {D.mails
@@ -370,7 +395,7 @@ export function Crm() {
                     </div>
                   </li>
                 ))}
-              {D.docs
+              {docs
                 .filter((f) => f.linked === deal.company || f.linked?.startsWith(deal.company.split(" ")[0]))
                 .map((f) => (
                   <li key={f.name} className="fxw-hist">

@@ -10,7 +10,7 @@ const TABS = ["Finance", "Accounting", "Procurement", "Contracts", "Assets", "In
 type Tab = (typeof TABS)[number];
 
 export function Erp() {
-  const { scope, focus, ic, pos, approvals, request, log, notify } = useOS();
+  const { scope, focus, ic, pos, assets, approvals, request, log, notify, openCreate, projects } = useOS();
   const [tab, setTab] = useState<Tab>(TABS.includes(focus as Tab) ? (focus as Tab) : "Finance");
   const [cats, setCats] = useState<Record<string, string>>({});
   const cos = (["flexilab", "afterwave"] as const).filter((c) => scope === "all" || scope === c);
@@ -222,6 +222,10 @@ export function Erp() {
                         >
                           Request approval
                         </button>
+                      ) : p.status === "Received" ? (
+                        <button type="button" className="fxw-btn fxw-btn--xs" onClick={() => openCreate("asset", { po: p.po, name: p.item, co: p.co, cost: String(p.amount), kind: "Test equipment" })}>
+                          <Ico name="plus" size={12} /> Add to assets
+                        </button>
                       ) : (
                         <Pill s={hasPending(p.po) ? "Awaiting approval" : p.status} />
                       )}
@@ -271,29 +275,47 @@ export function Erp() {
       )}
 
       {tab === "Assets" && (
-        <Card title="Software, hardware & cloud resources">
+        <Card
+          title="Asset register · hardware, equipment, software & cloud"
+          action={
+            <button type="button" className="fx-btn fx-btn--cream fx-btn--small" onClick={() => openCreate("asset")}>
+              <Ico name="plus" size={12} /> Add asset
+            </button>
+          }
+        >
           <table className="fxw-table">
             <thead>
               <tr>
+                <th>ID</th>
                 <th>Asset</th>
                 <th>Type</th>
                 <th>Company</th>
+                <th>Assigned / location</th>
                 <th>Renews</th>
                 <th className="num">Cost</th>
               </tr>
             </thead>
             <tbody>
-              {D.companyAssets
+              {assets
                 .filter((a) => sc(a.co))
                 .map((a) => (
-                  <tr key={a.name}>
-                    <td>{a.name}</td>
+                  <tr key={a.id}>
+                    <td className="mono">{a.id}</td>
+                    <td>
+                      <span className="fxw-strong">{a.name}</span>
+                      {(a.serial || a.source || a.project) && (
+                        <div className="fxw-sub">
+                          {[a.serial && `S/N ${a.serial}`, a.source && `from ${a.source}`, a.project && projects.find((x) => x.id === a.project)?.name].filter(Boolean).join(" · ")}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <Pill s={a.kind} />
                     </td>
                     <td>
                       <CoTag co={a.co} />
                     </td>
+                    <td>{[a.holder && D.byId(a.holder).name, a.location].filter(Boolean).join(" · ") || "—"}</td>
                     <td>{a.renews}</td>
                     <td className="num">{D.eurFull(a.cost)}</td>
                   </tr>
