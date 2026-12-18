@@ -162,7 +162,7 @@ export function Projects() {
               ))}
             </ol>
           </Card>
-          <Card title="Risks & blockers" action={<span className="fxw-sub">Project agent · 13:30</span>}>
+          <Card title="Risks & blockers" action={<span className="fxw-sub">Updated 13:30</span>}>
             <ul className="fxw-list">
               {p.risks.map((r) => (
                 <li key={r.text} className="fxw-alert">

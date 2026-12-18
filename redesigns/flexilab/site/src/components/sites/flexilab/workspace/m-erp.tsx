@@ -38,7 +38,7 @@ export function Erp() {
         <Kpi k="Shortest runway" v={cos.length ? `${Math.min(...cos.map(runway)).toFixed(1)} mo` : "—"} d={cos.length ? cos.map((c) => `${D.companies[c].name} ${runway(c).toFixed(1)}`).join(" · ") : ""} />
       </div>
 
-      <Card title="Finance agent · items needing attention" action={<span className="fxw-sub">Ran 08:00 · drafts only, never moves money</span>}>
+      <Card title="Finance items needing attention" action={<span className="fxw-sub">Updated 08:00</span>}>
         <ul className="fxw-flags">
           {financeFlags.map((f, i) => (
             <li key={i}>

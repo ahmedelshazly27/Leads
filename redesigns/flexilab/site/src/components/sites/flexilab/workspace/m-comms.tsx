@@ -111,7 +111,7 @@ export function Inbox() {
         </article>
 
         <aside className="fxw-agentpane">
-          <Label>Communications agent</Label>
+          <Label>Suggested actions</Label>
           {m.id === "m0" ? (
             <>
               <ol className="fxw-steps">
@@ -142,8 +142,8 @@ export function Inbox() {
                   className="fx-btn fx-btn--cream fx-btn--small"
                   onClick={() => {
                     setLeads((l) => [{ id: `l${Date.now()}`, org: "Rhein Robotics GmbH", contact: "Katrin Weiss", source: "Inbound email", owner: "ahmed", created: "Dec 17", note: "Cobot behaviour testing before CE marking · ~400 scenarios", co: "afterwave" }, ...l]);
-                    setTasks((l) => [{ id: `t${Date.now()}`, title: "Send Rhein Robotics indicative proposal", owner: "ahmed", due: "Jan 15", co: "afterwave", source: "Agent" }, ...l]);
-                    log({ actor: "GTM agent", action: "Created lead Rhein Robotics GmbH and follow-up task", accessed: "Outlook message, CRM", changed: "Lead, contact, task, email link", approval: "Approved by Ahmed El Shazly" });
+                    setTasks((l) => [{ id: `t${Date.now()}`, title: "Send Rhein Robotics indicative proposal", owner: "ahmed", due: "Jan 15", co: "afterwave", source: "Company OS" }, ...l]);
+                    log({ actor: "Company OS", action: "Created lead Rhein Robotics GmbH and follow-up task", accessed: "Outlook message, CRM", changed: "Lead, contact, task, email link", approval: "Approved by Ahmed El Shazly" });
                     notify("Lead created in CRM · email linked");
                   }}
                 >
@@ -155,7 +155,7 @@ export function Inbox() {
               <button
                 type="button"
                 className="fxw-btn"
-                onClick={() => request({ title: "Send reply to Katrin Weiss (Rhein Robotics)", kind: "External email", by: "Communications agent", co: "afterwave", level: 4, detail: "First response to an inbound lead.", evidence: ["Inbound email 13:51"], preview: drafts.m0 })}
+                onClick={() => request({ title: "Send reply to Katrin Weiss (Rhein Robotics)", kind: "External email", by: "Company OS", co: "afterwave", level: 4, detail: "First response to an inbound lead.", evidence: ["Inbound email 13:51"], preview: drafts.m0 })}
               >
                 Request approval to send
               </button>
@@ -187,7 +187,7 @@ export function Inbox() {
                   className="fxw-btn"
                   onClick={() => {
                     setTasks((l) => [{ id: `t${Date.now()}`, title: "Quote Line C extension for Nordwerk", owner: "ahmed", due: "Dec 22", co: "afterwave", source: "Email" }, ...l]);
-                    log({ actor: "GTM agent", action: "Created task: Quote Line C extension", accessed: "Outlook message", changed: "Task", approval: "Level 3 · automatic" });
+                    log({ actor: "Company OS", action: "Created task: Quote Line C extension", accessed: "Outlook message", changed: "Task", approval: "Level 3 · automatic" });
                     notify("Task added");
                   }}
                 >
@@ -280,7 +280,7 @@ export function Calendar() {
               {ev.past && !intel && <p className="fxw-muted">No transcript was recorded for this meeting.</p>}
               {intel && (
                 <div className="fxw-intel-block">
-                  <span className="fxw-sub">Summarised from the Teams transcript by the Communications agent · 12:05</span>
+                  <span className="fxw-sub">Summarised from the Teams transcript · 12:05</span>
                   <Label>Summary</Label>
                   <p>{intel.summary}</p>
                   <Label>Decisions</Label>
@@ -303,7 +303,7 @@ export function Calendar() {
                     disabled={made}
                     onClick={() => {
                       setTasks((l) => [...intel.actions.map((a, i) => ({ id: `tm${i}${Date.now()}`, title: a.title, owner: a.owner, due: a.due, co: "afterwave" as D.Co, project: "p1", source: "Meeting" })), ...l]);
-                      log({ actor: "Communications agent", action: "Created 3 tasks from Nordwerk pilot review", accessed: "Teams transcript", changed: "Tasks on Nordwerk weld-cell pilot", approval: "Level 3 · automatic" });
+                      log({ actor: "Company OS", action: "Created 3 tasks from Nordwerk pilot review", accessed: "Teams transcript", changed: "Tasks on Nordwerk weld-cell pilot", approval: "Level 3 · automatic" });
                       setMade(true);
                       notify("3 tasks added to Nordwerk weld-cell pilot");
                     }}
@@ -321,7 +321,7 @@ export function Calendar() {
                   <button
                     type="button"
                     className="fx-btn fx-btn--cream fx-btn--small"
-                    onClick={() => request({ title: "Send Nordwerk meeting follow-up to Sanne de Graaf", kind: "External email", by: "Communications agent", co: "afterwave", level: 4, detail: "Recap of decisions and next steps from the pilot review.", evidence: ["Teams transcript · Dec 17 11:00"], preview: intel.followUp })}
+                    onClick={() => request({ title: "Send Nordwerk meeting follow-up to Sanne de Graaf", kind: "External email", by: "Company OS", co: "afterwave", level: 4, detail: "Recap of decisions and next steps from the pilot review.", evidence: ["Teams transcript · Dec 17 11:00"], preview: intel.followUp })}
                   >
                     Request approval to send
                   </button>
@@ -438,7 +438,7 @@ export function Teams() {
         </header>
         {summary && (
           <div className="fxw-summary">
-            <Label>Communications agent</Label>
+            <Label>Catch-up summary</Label>
             <p>{catchUp[c.id]}</p>
           </div>
         )}

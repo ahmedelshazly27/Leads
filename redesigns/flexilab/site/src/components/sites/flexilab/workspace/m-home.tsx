@@ -184,7 +184,7 @@ export function Home() {
         </Card>
 
         {/* Decisions */}
-        <Card title={`Decisions · ${pending.length} pending`} className="fxw-span2" action={<button type="button" className="fxw-link" onClick={() => go("ai", "Decisions")}>All decisions <Ico name="arrow" size={14} /></button>}>
+        <Card title={`Decisions · ${pending.length} pending`} className="fxw-span2">
           <div className="fxw-stack fxw-stack--sm">
             {pending.slice(0, 3).map((a) => (
               <ApprovalCard key={a.id} a={a} compact />
@@ -193,8 +193,8 @@ export function Home() {
           </div>
         </Card>
 
-        {/* AI alerts */}
-        <Card title="AI alerts" action={<span className="fxw-sub">Risks · opportunities</span>}>
+        {/* Alerts */}
+        <Card title="Alerts" action={<span className="fxw-sub">Risks · opportunities</span>}>
           <ul className="fxw-list">
             {D.insights
               .filter((i) => sc(i.co))
@@ -203,7 +203,6 @@ export function Home() {
                   <span className="mono">{i.kind}</span>
                   <p>{i.text}</p>
                   <div>
-                    <span>{i.agent}</span>
                     {i.go && (
                       <button type="button" className="fxw-link" onClick={() => go(i.go as View)}>
                         Open <Ico name="arrow" size={12} />

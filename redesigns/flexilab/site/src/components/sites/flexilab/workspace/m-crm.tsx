@@ -45,10 +45,10 @@ export function Crm() {
         <Kpi k="Open pipeline" v={D.eur(open.reduce((n, d) => n + d.value, 0))} d={`${open.length} opportunities`} />
         <Kpi k="Weighted forecast" v={D.eur(weighted)} d="Stage-probability weighted" />
         <Kpi k="Won this quarter" v={D.eur(sd.filter((d) => d.stage === "Won").reduce((n, d) => n + d.value, 0))} d="Atlas Integrators" tone="good" />
-        <Kpi k="Needs attention" v={String(actions.length)} d="From the GTM agent's 07:00 check" tone={actions.length ? "bad" : undefined} />
+        <Kpi k="Needs attention" v={String(actions.length)} d="From the 07:00 check" tone={actions.length ? "bad" : undefined} />
       </div>
 
-      <Card title="GTM agent · today's commercial action list" action={<span className="fxw-sub">Ran 07:00 · Level 3</span>}>
+      <Card title="Today's commercial action list" action={<span className="fxw-sub">Updated 07:00</span>}>
         <ol className="fxw-actions">
           {actions.map((a, i) => (
             <li key={i}>

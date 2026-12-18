@@ -32,7 +32,7 @@ export function Briefing() {
   return (
     <div className="fxw-brief">
       <header>
-        <span className="mono">Executive agent · Week 51 · both companies</span>
+        <span className="mono">Week 51 · both companies</span>
         <h3 className="fxw-h3">Weekly founder briefing</h3>
       </header>
       {sec("Company performance", [
@@ -284,7 +284,7 @@ export function AuditTable() {
 }
 
 /* ================= Governance ================= */
-const GOV_TABS = ["Users & roles", "Access policies", "Microsoft connections", "Approval workflows", "Audit trail", "Data & recovery"] as const;
+const GOV_TABS = ["Users & roles", "Access policies", "Microsoft connections", "Audit trail", "Data & recovery"] as const;
 
 export function Governance() {
   const { levels, log } = useOS();
@@ -409,38 +409,6 @@ export function Governance() {
             </table>
           </Card>
         </div>
-      )}
-
-      {tab === "Approval workflows" && (
-        <Card title="Agent permissions">
-          <table className="fxw-table">
-            <thead>
-              <tr>
-                <th>Agent</th>
-                {D.permLevels.map((p) => (
-                  <th key={p.level} className="num">
-                    L{p.level}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {D.agents.map((a) => (
-                <tr key={a.id}>
-                  <td>{a.name}</td>
-                  {D.permLevels.map((p) => (
-                    <td key={p.level} className="num">
-                      {p.level === 4 ? <span className="fxw-sub">Approval</span> : p.level <= levels[a.id] ? <Ico name="check" size={14} /> : <span className="fxw-sub">—</span>}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="fxw-note">
-            Agents can&apos;t sign contracts, transfer money, change founder equity or send binding commercial commitments without a founder&apos;s approval.
-          </p>
-        </Card>
       )}
 
       {tab === "Audit trail" && <AuditTable />}

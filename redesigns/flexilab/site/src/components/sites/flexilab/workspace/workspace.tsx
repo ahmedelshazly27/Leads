@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AfterwaveMark } from "../icons";
 import * as D from "./data";
-import { AICenter, Briefing, Governance } from "./m-ai";
+import { Briefing, Governance } from "./m-ai";
 import { Calendar, Inbox, Teams } from "./m-comms";
 import { Crm, gtmActions } from "./m-crm";
 import { Docs } from "./m-docs";
@@ -18,7 +18,6 @@ import { AppBadge, appName, Avatar, CoTag, Ico, Label } from "./ui";
 
 const nav: { id: View; label: string; group: string; n: string; app?: string; ico?: string }[] = [
   { id: "home", label: "Executive home", group: "Company OS", n: "01", ico: "home" },
-  { id: "ai", label: "AI command center", group: "Company OS", n: "08", ico: "ai" },
   { id: "crm", label: "CRM & GTM", group: "Business", n: "03", ico: "crm" },
   { id: "erp", label: "ERP & finance", group: "Business", n: "04", ico: "erp" },
   { id: "projects", label: "Projects", group: "Business", n: "05", ico: "projects" },
@@ -48,7 +47,6 @@ function Shell() {
   const { view, focus, go, scope, setScope, approvals, chans, toast, ask, openAsk, closeAsk, create } = useOS();
   const pending = approvals.filter((a) => a.status === "pending").length;
   const badge: Partial<Record<View, number>> = {
-    ai: pending,
     inbox: D.mails.filter((m) => m.unread).length,
     teams: chans.reduce((n, c) => n + c.unread, 0),
   };
@@ -125,7 +123,7 @@ function Shell() {
             <span className="fxw-sync">
               <i /> M365 synced
             </span>
-            <button type="button" className="fxw-icon" aria-label={`${pending} pending decisions`} onClick={() => go("ai", "Decisions")}>
+            <button type="button" className="fxw-icon" aria-label={`${pending} pending decisions`} onClick={() => go("home")}>
               <Ico name="bell" />
               {pending > 0 && <i className="fxw-dot" />}
             </button>
@@ -134,7 +132,6 @@ function Shell() {
 
         <div className="fxw-body" key={`${view}-${scope}-${focus ?? ""}`}>
           {view === "home" && <Home />}
-          {view === "ai" && <AICenter />}
           {view === "crm" && <Crm />}
           {view === "erp" && <Erp />}
           {view === "projects" && <Projects />}
@@ -233,12 +230,11 @@ function AskPalette({ initial }: { initial: string }) {
   const wantsFollow = /follow.?up/.test(ql);
   const wantsFinance = /financ|invoice|cash/.test(ql);
   const isCommand = wantsReport || wantsFollow || wantsFinance;
-  const agentsUsed = [wantsReport && "Executive agent", wantsReport && "Project agent", wantsFollow && "GTM agent", wantsFinance && "Finance agent"].filter(Boolean) as string[];
   const grouped = ["outlook", "teams", "calendar", "onedrive", "crm", "projects"].map((s) => ({ s, items: hits.filter((h) => h.src === s) })).filter((g) => g.items.length);
 
   const submit = () => {
     setRun(true);
-    if (isCommand) log({ actor: "Ahmed El Shazly → Orchestrator", action: `Asked: “${q.slice(0, 60)}${q.length > 60 ? "…" : ""}”`, accessed: agentsUsed.join(", "), changed: "—", approval: "Level 1–2 · automatic" });
+    if (isCommand) log({ actor: "Ahmed El Shazly", action: `Asked: “${q.slice(0, 60)}${q.length > 60 ? "…" : ""}”`, accessed: "CRM, ERP, Projects, Graph", changed: "—", approval: "Level 1–2 · automatic" });
   };
 
   return (
@@ -294,16 +290,6 @@ function AskPalette({ initial }: { initial: string }) {
 
           {q && run && isCommand && (
             <div className="fxw-stack">
-              <div className="fxw-trace">
-                <span>Orchestrator</span>
-                <Ico name="arrow" size={12} />
-                {agentsUsed.map((a) => (
-                  <span key={a}>{a}</span>
-                ))}
-                <Ico name="arrow" size={12} />
-                <span>CRM · ERP · Projects · Graph</span>
-                <em>Level 1–2 · read & draft only</em>
-              </div>
               {wantsReport && <Briefing />}
               {wantsFollow && (
                 <section className="fxw-brief__sec">
@@ -319,7 +305,7 @@ function AskPalette({ initial }: { initial: string }) {
               )}
               {wantsFinance && !wantsReport && (
                 <button type="button" className="fxw-btn" onClick={() => go("erp")}>
-                  Open the finance agent&apos;s list <Ico name="arrow" size={12} />
+                  Open finance items <Ico name="arrow" size={12} />
                 </button>
               )}
             </div>
@@ -344,7 +330,7 @@ function AskPalette({ initial }: { initial: string }) {
                   ))}
                 </div>
               ))}
-              {grouped.length === 0 && <p className="fxw-empty">No matches in {scope === "all" ? "any company" : D.companies[scope].name}. Press Ask to hand it to an agent.</p>}
+              {grouped.length === 0 && <p className="fxw-empty">No matches in {scope === "all" ? "any company" : D.companies[scope].name}. Press Ask to run it as a request.</p>}
             </div>
           )}
         </div>

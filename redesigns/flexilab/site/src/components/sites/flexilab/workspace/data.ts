@@ -196,7 +196,7 @@ export const projects: Project[] = [
   },
   {
     id: "p4", name: "Company OS rollout", co: "shared", customer: "Internal", pm: "yusuf", service: "Internal", budget: 15000, spent: 3100, revenue: 0, progress: 30, health: "On track",
-    milestones: [{ name: "Entra app registered", due: "Dec 10", done: true }, { name: "Microsoft 365 sync", due: "Dec 31", done: false }, { name: "Agents with approvals", due: "Feb 28", done: false }],
+    milestones: [{ name: "Entra app registered", due: "Dec 10", done: true }, { name: "Microsoft 365 sync", due: "Dec 31", done: false }, { name: "Approval workflows", due: "Feb 28", done: false }],
     deliverables: ["Working authenticated app", "Unified comms workspace"],
     risks: [{ text: "Tenant setup undecided (one vs two tenants)", level: "mid" }],
     channel: "General", folder: "Shared › Founders", team: ["yusuf", "ahmed", "ismail"], start: "Dec 01", end: "Feb 28", connections: { teams: true, onedrive: true },
@@ -206,18 +206,18 @@ export const tasks: Task[] = [
   { id: "t1", title: "Agree anomaly thresholds with Nordwerk", owner: "ismail", due: "Dec 19", co: "afterwave", project: "p1", source: "Meeting" },
   { id: "t2", title: "Compare RB-1047 against pre-firmware baseline", owner: "lena", due: "Dec 18", co: "afterwave", project: "p1", source: "Teams", dependsOn: "t1" },
   { id: "t3", title: "Return Halden SOW redlines", owner: "ahmed", due: "Dec 16", overdue: true, co: "afterwave", project: "p3", source: "Email" },
-  { id: "t4", title: "Give notice decision on lab lease", owner: "yusuf", due: "Dec 31", co: "flexilab", source: "Agent" },
-  { id: "t5", title: "Chase Brightline overdue invoice", owner: null, due: "Dec 18", co: "afterwave", source: "Agent" },
+  { id: "t4", title: "Give notice decision on lab lease", owner: "yusuf", due: "Dec 31", co: "flexilab", source: "Company OS" },
+  { id: "t5", title: "Chase Brightline overdue invoice", owner: null, due: "Dec 18", co: "afterwave", source: "Company OS" },
   { id: "t6", title: "Rig design review prep", owner: "omar", due: "Jan 08", co: "flexilab", project: "p2" },
-  { id: "t7", title: "Decide Microsoft 365 tenant structure", owner: null, due: "Dec 22", co: "shared", project: "p4", source: "Agent" },
+  { id: "t7", title: "Decide Microsoft 365 tenant structure", owner: null, due: "Dec 22", co: "shared", project: "p4", source: "Company OS" },
   { id: "t8", title: "Send Q1 board update", owner: "ahmed", due: "Dec 12", overdue: true, co: "shared" },
 ];
 
 /* ---------- approvals & decisions ---------- */
 export type Approval = { id: string; title: string; kind: "Equity" | "External email" | "Intercompany" | "Contract" | "Spend" | "CRM" | "Tasks"; by: string; co: Co; level: 1 | 2 | 3 | 4; detail: string; evidence: string[]; status: "pending" | "approved" | "rejected"; preview?: string };
 export const approvals: Approval[] = [
-  { id: "a1", title: "Approve intercompany invoice IC-024 (€16,800)", kind: "Intercompany", by: "Finance agent", co: "shared", level: 4, detail: "Flexilab → Afterwave · 112 engineering hours on Nordwerk sensor integration at agreed cost-plus rate.", evidence: ["Timesheets · Dec 1–15", "Intercompany services agreement §3"], status: "pending" },
-  { id: "a2", title: "Send follow-up to Brightline about overdue invoice", kind: "External email", by: "Finance agent", co: "afterwave", level: 4, detail: "AW-2026-043 is 14 days overdue (€37,500).", evidence: ["Invoice AW-2026-043", "Last contact Dec 08"], status: "pending", preview: "Hi Owen,\n\nA quick reminder that invoice AW-2026-043 (€37,500) was due on December 3. Could you let us know when we can expect payment, or if anything is holding it up?\n\nThanks,\nYusuf" },
+  { id: "a1", title: "Approve intercompany invoice IC-024 (€16,800)", kind: "Intercompany", by: "Company OS", co: "shared", level: 4, detail: "Flexilab → Afterwave · 112 engineering hours on Nordwerk sensor integration at agreed cost-plus rate.", evidence: ["Timesheets · Dec 1–15", "Intercompany services agreement §3"], status: "pending" },
+  { id: "a2", title: "Send follow-up to Brightline about overdue invoice", kind: "External email", by: "Company OS", co: "afterwave", level: 4, detail: "AW-2026-043 is 14 days overdue (€37,500).", evidence: ["Invoice AW-2026-043", "Last contact Dec 08"], status: "pending", preview: "Hi Owen,\n\nA quick reminder that invoice AW-2026-043 (€37,500) was due on December 3. Could you let us know when we can expect payment, or if anything is holding it up?\n\nThanks,\nYusuf" },
   { id: "a3", title: "Approve PO-0313 · dSPACE HIL licence (€9,800)", kind: "Spend", by: "Omar Haddad", co: "flexilab", level: 4, detail: "Licence renewal needed for Atlas rig design review.", evidence: ["Quote Q-88412", "Atlas project budget"], status: "pending" },
   { id: "a4", title: "Grant Lena Vos 0.25% Afterwave options", kind: "Equity", by: "Ismail Elmasry", co: "afterwave", level: 4, detail: "4-year vesting, 1-year cliff, from Jan 1 2027. Requires all three founders.", evidence: ["Option pool: 10% · 2.1% allocated", "Board minute draft"], status: "pending" },
 ];
@@ -250,12 +250,12 @@ export const insights: Insight[] = [
 
 export type Audit = { t: string; actor: string; action: string; accessed: string; changed: string; approval: string };
 export const audit: Audit[] = [
-  { t: "14:12", actor: "Communications agent", action: "Classified 6 new emails", accessed: "Outlook · Ahmed's inbox (delegated)", changed: "Tags only", approval: "Level 1 · automatic" },
-  { t: "13:58", actor: "GTM agent", action: "Flagged 2 unassigned leads", accessed: "CRM · leads", changed: "—", approval: "Level 1 · automatic" },
-  { t: "12:05", actor: "Communications agent", action: "Summarised Nordwerk pilot review", accessed: "Teams · meeting transcript", changed: "Meeting notes draft", approval: "Level 2 · automatic" },
+  { t: "14:12", actor: "Company OS", action: "Classified 6 new emails", accessed: "Outlook · Ahmed's inbox (delegated)", changed: "Tags only", approval: "Level 1 · automatic" },
+  { t: "13:58", actor: "Company OS", action: "Flagged 2 unassigned leads", accessed: "CRM · leads", changed: "—", approval: "Level 1 · automatic" },
+  { t: "12:05", actor: "Company OS", action: "Summarised Nordwerk pilot review", accessed: "Teams · meeting transcript", changed: "Meeting notes draft", approval: "Level 2 · automatic" },
   { t: "11:40", actor: "Ismail Elmasry", action: "Moved Halden to Proposal", accessed: "CRM", changed: "Deal stage", approval: "User action" },
-  { t: "08:00", actor: "Finance agent", action: "Drafted Brightline reminder", accessed: "ERP · invoices", changed: "Approval request a2", approval: "Level 4 · pending" },
-  { t: "07:00", actor: "Executive agent", action: "Compiled daily priorities", accessed: "CRM, ERP, Projects, Calendar", changed: "—", approval: "Level 1 · automatic" },
+  { t: "08:00", actor: "Company OS", action: "Drafted Brightline reminder", accessed: "ERP · invoices", changed: "Approval request a2", approval: "Level 4 · pending" },
+  { t: "07:00", actor: "Company OS", action: "Compiled daily priorities", accessed: "CRM, ERP, Projects, Calendar", changed: "—", approval: "Level 1 · automatic" },
 ];
 
 export const activity = [
