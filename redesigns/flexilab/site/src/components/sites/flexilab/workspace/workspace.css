@@ -1811,3 +1811,80 @@ kbd { font-family: "Geist Mono Variable", monospace; font-size: 10px; padding: 2
   .fxw-new__menu { position: fixed; left: 16px; right: 16px; top: 64px; width: auto; }
   .fxw-tabbar__actions { width: 100%; }
 }
+
+/* ---------- Modulabs-style imagery ---------- */
+.fxw-top { align-items: center; padding-top: 14px; padding-bottom: 14px; }
+.fxw-top__crumb { color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase; font-size: 11px !important; }
+
+.fxw-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 220px;
+  padding: 40px 32px 32px;
+  border-bottom: 1px solid var(--line2);
+  background-color: #0a0a0b;
+  background-image:
+    linear-gradient(90deg, #0a0a0b 0%, #0a0a0b 40%, rgba(10,10,11,0.85) 50%, rgba(10,10,11,0.35) 66%, rgba(10,10,11,0.05) 85%, rgba(10,10,11,0.3) 100%),
+    linear-gradient(0deg, rgba(10,10,11,0.9) 0%, transparent 45%),
+    var(--fxw-img, none);
+  background-size: auto, auto, 62% auto;
+  background-position: 0 0, 0 0, right center;
+  background-repeat: no-repeat;
+  animation: fxwBannerIn 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fxw-banner h1 {
+  margin: 0;
+  font-family: "Raveo Display", "Geist Variable", sans-serif;
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -2px;
+  color: var(--cream);
+}
+@keyframes fxwBannerIn {
+  from { background-position: 0 0, 0 0, calc(100% + 40px) center; opacity: 0.4; }
+  to { background-position: 0 0, 0 0, right center; opacity: 1; }
+}
+.fxw-banner[data-view="home"] { --fxw-img: url("/sites/flexilab/img/os/ring.webp"); }
+.fxw-banner[data-view="crm"] { --fxw-img: url("/sites/flexilab/img/os/hero.webp"); }
+.fxw-banner[data-view="erp"] { --fxw-img: url("/sites/flexilab/img/os/dial.webp"); }
+.fxw-banner[data-view="projects"] { --fxw-img: url("/sites/flexilab/img/os/connector.webp"); }
+.fxw-banner[data-view="people"] { --fxw-img: url("/sites/flexilab/img/os/wrist.webp"); }
+.fxw-banner[data-view="inbox"],
+.fxw-banner[data-view="calendar"],
+.fxw-banner[data-view="teams"] { --fxw-img: url("/sites/flexilab/img/os/device.webp"); }
+.fxw-banner[data-view="docs"] { --fxw-img: url("/sites/flexilab/img/os/rig.webp"); }
+.fxw-banner[data-view="gov"] { --fxw-img: url("/sites/flexilab/img/os/cta.webp"); }
+
+/* circuit texture at the foot of the sidebar */
+.fxw-side { overflow: hidden; }
+.fxw-side > *:not(.fxw-side__art) { position: relative; z-index: 1; }
+.fxw-side__art {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 340px;
+  background: linear-gradient(180deg, #0d0d0e 0%, rgba(13,13,14,0.7) 45%, rgba(13,13,14,0.85) 100%), url("/sites/flexilab/img/os/cta.webp") center bottom / cover no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* home hero: the red ring render behind the greeting */
+.fxw-hero {
+  background:
+    linear-gradient(90deg, #111112 0%, #111112 40%, rgba(17,17,18,0.7) 70%, rgba(17,17,18,0.4) 100%),
+    url("/sites/flexilab/img/os/cta.webp") right center / 46% auto no-repeat,
+    #111112 !important;
+}
+
+/* Modulabs number style for KPIs */
+.fxw-kpi strong { font-family: "Raveo Display", "Geist Variable", sans-serif; font-weight: 500; letter-spacing: -1px; }
+
+@media (max-width: 900px) {
+  .fxw-banner { min-height: 160px; padding: 28px 16px 20px; background-size: auto, auto, cover; }
+  .fxw-banner h1 { font-size: 36px; }
+  .fxw-hero { background: linear-gradient(180deg, rgba(17,17,18,0.7), #111112 60%), url("/sites/flexilab/img/os/cta.webp") center top / cover no-repeat !important; }
+}

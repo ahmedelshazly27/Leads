@@ -68,6 +68,7 @@ function Shell() {
   return (
     <div className="fx fxw">
       <aside className="fxw-side">
+        <i className="fxw-side__art" aria-hidden />
         <Link href="/" className="fx-brand fxw-brand" aria-label="Company OS">
           <AfterwaveMark size={24} />
           <span>
@@ -102,10 +103,7 @@ function Shell() {
 
       <main className="fxw-main">
         <header className="fxw-top">
-          <div>
-            <Label>Module {cur?.n} · Company OS</Label>
-            <h1>{cur?.label}</h1>
-          </div>
+          <span className="fxw-top__crumb mono">Company OS / {cur?.label}</span>
           <div className="fxw-top__right">
             <div className="fxw-scope" role="radiogroup" aria-label="Company">
               {scopes.map((s) => (
@@ -129,6 +127,11 @@ function Shell() {
             </button>
           </div>
         </header>
+
+        <section className="fxw-banner" data-view={view} key={`b-${view}`}>
+          <Label>Module {cur?.n} · Company OS</Label>
+          <h1>{cur?.label}</h1>
+        </section>
 
         <div className="fxw-body" key={`${view}-${scope}-${focus ?? ""}`}>
           {view === "home" && <Home />}
