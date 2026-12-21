@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0;background:#222}.b{width:1584px;height:396px;position:relative;overflow:hidden;background:#0a0a0b;color:#f6f3ec}svg{position:absolute;display:block}</style>
+<body>
+<div class="b" id="m1"><svg data-s="84" style="right:120px;top:156px"></svg></div>
+<div class="b" id="m2"><svg data-s="168" style="right:180px;top:114px"></svg></div>
+<div class="b" id="m3"><svg data-s="700" style="left:1086px;top:-152px;color:rgba(246,243,236,.06)"></svg><svg data-s="56" style="left:1408px;top:170px"></svg></div>
+<div class="b" id="m4"><svg data-s="84" data-red="1" style="right:120px;top:156px"></svg></div>
+<div class="b" id="m5" style="background:#f4f1ea;color:#0a0a0b"><svg data-s="84" style="right:120px;top:156px"></svg></div>
+<div class="b" id="m6"><svg data-s="980" style="left:540px;top:-292px;color:rgba(246,243,236,.06)"></svg></div>
+<script>
+const P=[[6,0],[7,0],[6,13],[7,13],[1,1],[12,1],[1,12],[12,12],[3,3],[10,3],[3,10],[10,10],[6,3],[7,3],[6,10],[7,10],[0,6],[0,7],[3,6],[3,7],[6,6],[7,6],[6,7],[7,7],[10,6],[10,7],[13,6],[13,7]];
+document.querySelectorAll('svg').forEach(s=>{const z=+s.dataset.s,r=s.dataset.red;s.setAttribute('width',z);s.setAttribute('height',z);s.setAttribute('viewBox','0 0 14 14');s.setAttribute('shape-rendering','crispEdges');
+ s.innerHTML=P.map(([x,y])=>`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" fill="${r&&(x==6||x==7)&&(y==6||y==7)?'#e45a47':'currentColor'}"/>`).join('')});
+</script>

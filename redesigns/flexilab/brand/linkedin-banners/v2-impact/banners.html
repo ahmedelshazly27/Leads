@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:G;src:url(Geist-VariableFont_wght.ttf)}@font-face{font-family:GM;src:url(GeistMono-VariableFont_wght.ttf)}
+:root{--ink:#0a0a0b;--cr:#f6f3ec;--ac:#e45a47}
+body{margin:0;background:#222}
+.b{width:1584px;height:396px;position:relative;overflow:hidden;background:var(--ink);color:var(--cr);font-family:G}
+.wm{font-weight:500;letter-spacing:-.04em;line-height:1;white-space:nowrap;position:relative;display:inline-block;padding-right:.14em}
+.wm sup{position:absolute;right:0;top:.3em;font:400 .14em/1 GM;letter-spacing:.05em;color:rgba(246,243,236,.55)}
+.mono{font:400 13px/1 GM;letter-spacing:.22em;text-transform:uppercase;color:rgba(246,243,236,.55)}
+.row{display:flex;align-items:center}
+svg.m{display:block}
+.dot{display:inline-block;width:7px;height:7px;background:var(--ac);margin-right:10px;vertical-align:1px}
+</style>
+<body>
+<!-- 1 Lockup: right-anchored -->
+<div class="b" id="b1">
+ <div class="row" style="position:absolute;right:96px;top:112px;gap:28px"><svg class="m" data-s="112"></svg><span class="wm" style="font-size:112px">afterwave<sup>TM</sup></span></div>
+ <div style="position:absolute;right:96px;top:270px;font-size:26px;letter-spacing:-.02em;text-align:right">The test infrastructure <span style="color:rgba(246,243,236,.5)">behind intelligent machines.</span></div>
+</div>
+<!-- 2 Giant cropped wordmark (footer echo) -->
+<div class="b" id="b2">
+ <div class="row" style="position:absolute;left:-10px;bottom:-118px;gap:46px;color:rgba(246,243,236,.08)"><svg class="m" data-s="250"></svg><span class="wm" style="font-size:330px;letter-spacing:-.05em">afterwave</span></div>
+ <div class="row" style="position:absolute;right:72px;top:60px;gap:14px"><svg class="m" data-s="30"></svg><span class="wm" style="font-size:30px">afterwave<sup>TM</sup></span></div>
+ <div class="mono" style="position:absolute;right:72px;top:118px;text-align:right;line-height:1.9">Robot health monitoring<br>AI behaviour testing<br>Test infrastructure</div>
+</div>
+<!-- 3 Mark at scale, cropped right -->
+<div class="b" id="b3">
+ <svg class="m" data-s="420" style="position:absolute;right:-70px;top:-12px"></svg>
+ <div style="position:absolute;left:560px;top:120px"><div class="row" style="gap:18px"><span class="wm" style="font-size:72px">afterwave<sup>TM</sup></span></div>
+ <div style="margin-top:22px;font-size:24px;letter-spacing:-.02em;color:rgba(246,243,236,.6)">The test infrastructure behind intelligent machines.</div></div>
+</div>
+<!-- 4 Splash field: mark radiating as a pixel field -->
+<div class="b" id="b4"><canvas id="c4" width="1584" height="396" style="position:absolute;inset:0"></canvas>
+ <div class="row" style="position:absolute;left:560px;top:150px;gap:22px"><span class="wm" style="font-size:88px">afterwave<sup>TM</sup></span></div>
+</div>
+<!-- 5 Paper -->
+<div class="b" id="b5" style="background:#f4f1ea;color:#0a0a0b">
+ <div class="row" style="position:absolute;right:96px;top:120px;gap:26px"><svg class="m" data-s="96"></svg><span class="wm" style="font-size:96px">afterwave<sup style="color:#6e6e6e">TM</sup></span></div>
+ <div class="mono" style="position:absolute;right:96px;top:262px;color:#6e6e6e"><span class="dot"></span>Robot health monitoring · AI behaviour testing · Test infrastructure</div>
+</div>
+<!-- 6 Signal trace ending in the mark -->
+<div class="b" id="b6"><canvas id="c6" width="1584" height="396" style="position:absolute;inset:0"></canvas>
+ <div class="row" style="position:absolute;right:96px;top:52px;gap:14px"><span class="wm" style="font-size:34px">afterwave<sup>TM</sup></span></div>
+ <div class="mono" style="position:absolute;right:96px;bottom:52px">The test infrastructure behind intelligent machines</div>
+</div>
+<script>
+const P=[[6,0],[7,0],[6,13],[7,13],[1,1],[12,1],[1,12],[12,12],[3,3],[10,3],[3,10],[10,10],[6,3],[7,3],[6,10],[7,10],[0,6],[0,7],[3,6],[3,7],[6,6],[7,6],[6,7],[7,7],[10,6],[10,7],[13,6],[13,7]];
+document.querySelectorAll('svg.m').forEach(s=>{const z=+s.dataset.s;s.setAttribute('width',z);s.setAttribute('height',z);s.setAttribute('viewBox','0 0 14 14');s.setAttribute('shape-rendering','crispEdges');
+ s.innerHTML=P.map(([x,y])=>`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" fill="currentColor"/>`).join('')});
+// 4: mark with square ripples of pixels expanding out
+{const c=document.getElementById('c4').getContext('2d');const cx=1290,cy=198,cell=16;
+ for(let gy=-14;gy<=14;gy++)for(let gx=-40;gx<=20;gx++){const d=Math.max(Math.abs(gx+.5),Math.abs(gy+.5))-.5;let a=0;
+  for(const [r,o] of [[10,.34],[14,.2],[19,.12],[25,.07],[32,.04]]) if(Math.round(d)===r && ((gx+gy)&1)===0) a=o;
+  if(a){c.fillStyle=`rgba(246,243,236,${a})`;c.fillRect(cx+gx*cell+1,cy+gy*cell+1,cell-2,cell-2)}}
+ P.forEach(([x,y])=>{c.fillStyle=(x==6||x==7)&&(y==6||y==7)?'#e45a47':'#f6f3ec';c.fillRect(cx+(x-7)*cell+1,cy+(y-7)*cell+1,cell-2,cell-2)});}
+document.fonts.load('12px GM').then(()=>{
+// 6: synced traces converging into the mark
+{const c=document.getElementById('c6').getContext('2d');const mx=1120,my=198,cell=10;
+ const lanes=[[120,'rgba(246,243,236,.35)'],[170,'rgba(246,243,236,.55)'],[226,'#e45a47'],[276,'rgba(246,243,236,.35)']];
+ lanes.forEach(([y0,col],i)=>{c.strokeStyle=col;c.lineWidth=1.6;c.beginPath();for(let x=560;x<=mx-80;x+=2){const k=(x-560)/(mx-80-560);const yy=y0+(my-y0)*k*k;
+  const sig=i==2?(x>800&&x<840?-22*Math.sin((x-800)/40*Math.PI):0):Math.sin(x/(14+i*5))*6*(1-k);x==560?c.moveTo(x,yy+sig):c.lineTo(x,yy+sig)}c.stroke();});
+ c.fillStyle='#f6f3ec';P.forEach(([x,y])=>c.fillRect(mx-60+x*cell,my-70+y*cell,cell-1,cell-1));
+ c.font='12px GM';c.fillStyle='rgba(246,243,236,.45)';['PSU-1','CH-2','DSO-1','IMU'].forEach((t,i)=>c.fillText(t,560,lanes[i][0]-12));}
+});
+</script>
