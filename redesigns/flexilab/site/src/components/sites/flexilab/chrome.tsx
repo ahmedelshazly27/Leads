@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { A, services } from "./content";
-import { AfterwaveMark } from "./icons";
+import { AfterwaveMark, AfterwaveWordmark } from "./icons";
 
 const BookingCtx = createContext<() => void>(() => {});
 export const useBooking = () => useContext(BookingCtx);
@@ -64,8 +64,8 @@ function SiteNav() {
     <header className="fx-nav">
       <div className="fx-nav__box">
         <Link href="/" className="fx-brand" aria-label="Afterwave home">
-          <AfterwaveMark size={26} />
-          Afterwave
+          <AfterwaveMark size={24} />
+          <AfterwaveWordmark />
         </Link>
         <span className="fx-nav__div" />
         <nav className="fx-nav__links" aria-label="Main">
@@ -193,15 +193,15 @@ function SiteFooter() {
           </p>
         </div>
       </div>
-      <div className="fx-footer__bottom">
-        <div className="fx-footer__lockup">
-          <AfterwaveMark size={140} />
-        </div>
+      <div className="fx-footer__bottom fx-footer__bottom--giant">
         <div className="fx-footer__legal">
           © 2026 Afterwave. All rights reserved.
-          <br />
           <a href="#top">Back to top</a>
         </div>
+      </div>
+      <div className="fx-footer__giant" aria-hidden="true">
+        <AfterwaveMark size={120} />
+        <span className="fx-footer__giant-word">afterwave</span>
       </div>
     </footer>
   );

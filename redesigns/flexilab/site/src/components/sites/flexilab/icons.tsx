@@ -45,12 +45,27 @@ export function LinkedInIcon() {
 }
 
 // Afterwave mark: three squares stepping forward, each brighter than the last (option K).
+// The Impact mark: a 14×14 pixel splash. One colour, never re-coloured per pixel.
+const IMPACT: [number, number][] = [
+  [6, 0], [7, 0], [6, 13], [7, 13], [1, 1], [12, 1], [1, 12], [12, 12], [3, 3], [10, 3], [3, 10], [10, 10],
+  [6, 3], [7, 3], [6, 10], [7, 10], [0, 6], [0, 7], [3, 6], [3, 7], [6, 6], [7, 6], [6, 7], [7, 7],
+  [10, 6], [10, 7], [13, 6], [13, 7],
+];
 export function AfterwaveMark({ size = 28, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true" className={className}>
-      <rect x="0" y="0" width="10" height="10" fill="currentColor" opacity=".25" />
-      <rect x="5" y="5" width="10" height="10" fill="currentColor" opacity=".55" />
-      <rect x="10" y="10" width="10" height="10" fill="#e45a47" />
+    <svg width={size} height={size} viewBox="0 0 14 14" shapeRendering="crispEdges" aria-hidden="true" className={className}>
+      {IMPACT.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x + 0.05} y={y + 0.05} width=".9" height=".9" fill="currentColor" />
+      ))}
     </svg>
+  );
+}
+
+/** Lowercase wordmark with a muted TM, as in the launch video lockup. */
+export function AfterwaveWordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`fx-wordmark ${className}`}>
+      afterwave<sup>TM</sup>
+    </span>
   );
 }

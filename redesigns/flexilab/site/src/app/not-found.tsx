@@ -2,7 +2,7 @@ import "@/components/sites/flexilab/flexilab.css";
 import "@/components/sites/flexilab/pages/insights.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AfterwaveMark, ArrowIcon } from "@/components/sites/flexilab/icons";
+import { AfterwaveMark, AfterwaveWordmark, ArrowIcon } from "@/components/sites/flexilab/icons";
 
 export const metadata: Metadata = { title: "Not found | Afterwave" };
 
@@ -11,8 +11,8 @@ export default function NotFound() {
     <div className="fx fxi-404">
       <header className="fxi-404__nav">
         <Link href="/" className="fx-brand" aria-label="Afterwave home">
-          <AfterwaveMark size={26} />
-          Afterwave
+          <AfterwaveMark size={24} />
+          <AfterwaveWordmark />
         </Link>
       </header>
       <main className="fxi-404__content">

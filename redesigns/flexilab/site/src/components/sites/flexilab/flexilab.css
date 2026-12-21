@@ -1496,3 +1496,81 @@
     color: var(--muted);
   }
 }
+
+/* Wordmark: lowercase afterwave with a muted TM (launch video lockup) */
+.fx-wordmark,
+.fx-footer__lockup .fx-wordmark {
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text, #f6f3ec);
+  white-space: nowrap;
+  position: relative;
+  display: inline-block;
+  padding-right: max(11px, 0.15em);
+}
+.fx-wordmark sup,
+.fx-footer__lockup .fx-wordmark sup {
+  margin-left: 2px;
+  font-family: "Geist Mono Variable", monospace;
+  font-size: max(8px, 0.14em);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  position: absolute;
+  top: 14%;
+  right: 0;
+  line-height: 1;
+  color: var(--muted);
+}
+.fx-brand {
+  gap: 10px;
+}
+.fx-brand svg {
+  color: var(--text, #f6f3ec);
+}
+.fx-footer__lockup .fx-wordmark--xl {
+  font-size: clamp(56px, 11vw, 168px);
+  letter-spacing: -0.045em;
+}
+@media (max-width: 991px) {
+  .fx-footer__lockup .fx-wordmark--xl {
+    font-size: clamp(40px, 11vw, 72px);
+  }
+  .fx-footer__lockup {
+    gap: 16px;
+  }
+  .fx-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .fx-footer__lockup svg {
+    width: clamp(48px, 14vw, 80px);
+    height: clamp(48px, 14vw, 80px);
+  }
+}
+
+/* Giant cropped footer wordmark */
+.fx-footer:has(.fx-footer__giant) { padding-bottom: 0; overflow: hidden; }
+.fx-footer__bottom--giant { margin-top: 96px; }
+.fx-footer__bottom--giant .fx-footer__legal { display: flex; justify-content: space-between; width: 100%; gap: 24px; text-align: left; }
+.fx-footer__giant {
+  --gs: 18vw;
+  margin: 28px -32px 0;
+  padding-left: 24px;
+  height: calc(var(--gs) * 0.74);
+  display: flex; align-items: flex-start; gap: calc(var(--gs) * 0.16);
+  color: rgba(246, 243, 236, 0.075);
+  user-select: none; pointer-events: none;
+}
+.fx-footer__giant svg { width: calc(var(--gs) * 0.78); height: calc(var(--gs) * 0.78); flex: none; margin-top: calc(var(--gs) * 0.06); }
+.fx-footer__giant-word {
+  font-size: var(--gs); font-weight: 500; letter-spacing: -0.05em; line-height: 0.8; white-space: nowrap;
+}
+@media (max-width: 991px) {
+  .fx-footer__bottom--giant { margin-top: 64px; }
+  .fx-footer__giant { margin: 20px -20px 0; padding-left: 16px; --gs: 17.6vw; }
+}
+.fx-footer__bottom--giant .fx-footer__legal a { white-space: nowrap; }
