@@ -34,7 +34,7 @@ export function LogoMarquee() {
   );
 }
 
-const gallery = ["Gallery-team-1.webp", "Gallery-team-2.webp", "Gallery-team-3.webp", "Gallery-team-4.webp"];
+const gallery = ["Gallery-hw-1.webp", "Gallery-hw-2.webp", "Gallery-hw-3.webp", "Gallery-hw-4.webp"];
 
 export function ImageMarquee() {
   return (
