@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:G;src:url(Geist-VariableFont_wght.ttf)}@font-face{font-family:GM;src:url(GeistMono-VariableFont_wght.ttf)}
+html,body{margin:0}
+.b{position:relative;width:1584px;height:396px;overflow:hidden;background:#0a0a0b}
+.b img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);filter:var(--f,none)}
+
+.lk{position:absolute;right:64px;bottom:52px;display:flex;align-items:center;gap:18px;color:#f6f3ec;z-index:2}
+.lk svg{width:46px;height:46px}
+.w{font-family:G;font-weight:500;font-size:52px;letter-spacing:-.04em;line-height:1;position:relative;padding-right:16px}
+.w sup{position:absolute;right:-6px;top:2px;font-family:GM;font-size:10px;letter-spacing:.05em;color:rgba(246,243,236,.6)}
+</style></head><body><div class="b"><img id="i"><div class="lk"><svg viewBox="0 0 14 14" shape-rendering="crispEdges" id="m"></svg><span class="w">afterwave<sup>TM</sup></span></div></div>
+<script>
+const P=[[6,0],[7,0],[6,13],[7,13],[1,1],[12,1],[1,12],[12,12],[3,3],[10,3],[3,10],[10,10],[6,3],[7,3],[6,10],[7,10],[0,6],[0,7],[3,6],[3,7],[6,6],[7,6],[6,7],[7,7],[10,6],[10,7],[13,6],[13,7]];
+document.getElementById('m').innerHTML=P.map(([x,y])=>'<rect x="'+x+'" y="'+y+'" width=".9" height=".9" fill="#f6f3ec"/>').join('');
+const q=new URLSearchParams(location.search);document.getElementById('i').src=q.get('img');
+if(q.get('pos'))document.querySelector('.b').style.setProperty('--pos',q.get('pos'));
+if(q.get('f'))document.querySelector('.b').style.setProperty('--f',q.get('f'));
+if(q.get('ink')==='dark'){document.querySelector('.lk').style.color='#0f0f10';document.querySelectorAll('#m rect').forEach(r=>r.setAttribute('fill','#0f0f10'));document.querySelector('.w sup').style.color='rgba(15,15,16,.6)';document.querySelector('.b').style.setProperty('--shade','0')}
+if(q.get('shade'))document.querySelector('.b').style.setProperty('--shade',q.get('shade'));
+</script></body></html>
+<script>if(q.get('corner')==='tr'){const l=document.querySelector('.lk');l.style.bottom='auto';l.style.top='48px'}</script>
