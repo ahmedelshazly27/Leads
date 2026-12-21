@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
+<script>
+const W=1584,H=396,P=[[6,0],[7,0],[6,13],[7,13],[1,1],[12,1],[1,12],[12,12],[3,3],[10,3],[3,10],[10,10],[6,3],[7,3],[6,10],[7,10],[0,6],[0,7],[3,6],[3,7],[6,6],[7,6],[6,7],[7,7],[10,6],[10,7],[13,6],[13,7]];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const B8=[[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],[12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],[3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],[15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+const th=(i,j)=>(B8[j&7][i&7]+.5)/64;
+// value noise
+const G=[];for(let i=0;i<512*512;i++)G.push(Math.random());
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,s=t=>t*t*(3-2*t);const g=(a,b)=>G[((a&511)*512+(b&511))];
+ const a=g(xi,yi),b=g(xi+1,yi),c=g(xi,yi+1),d=g(xi+1,yi+1),u=s(xf),v=s(yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const fbm=(x,y)=>{let s=0,a=.5,f=1;for(let o=0;o<5;o++){s+=a*vn(x*f,y*f);a/=2;f*=2}return s};
+function mk(id,bg){const c=document.createElement('canvas');c.width=W*2;c.height=H*2;c.id=id;c.style.cssText='display:block;width:1584px;height:396px;margin-bottom:10px';document.body.appendChild(c);const x=c.getContext('2d');x.scale(2,2);x.fillStyle=bg;x.fillRect(0,0,W,H);return x}
+function mark(x,cx,cy,s,col='#f6f3ec',red){const c=s/14;P.forEach(([i,j])=>{x.fillStyle=red&&(i==6||i==7)&&(j==6||j==7)?'#e45a47':col;x.fillRect(cx-s/2+i*c+c*.05,cy-s/2+j*c+c*.05,c*.9,c*.9)})}
+function grain(x,amt,light){const d=x.getImageData(0,0,W*2,H*2),p=d.data;for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*amt;p[i]+=n;p[i+1]+=n;p[i+2]+=n}x.putImageData(d,0,0)}
+const MX=1436,MY=198;
+// 1 grain + soft glow
+{const x=mk('t1','#0a0a0b');const g=x.createRadialGradient(MX,MY,0,MX,MY,620);g.addColorStop(0,'rgba(246,243,236,.10)');g.addColorStop(1,'rgba(246,243,236,0)');x.fillStyle=g;x.fillRect(0,0,W,H);grain(x,34);mark(x,MX,MY,84)}
+// 2 ordered dither glow
+{const x=mk('t2','#0a0a0b');const cell=3;x.fillStyle='rgba(246,243,236,.55)';for(let y=0;y<H;y+=cell)for(let X=0;X<W;X+=cell){const d=Math.hypot((X-MX)/1.6,y-MY);const v=Math.hypot(X-MX,y-MY)<72?0:Math.max(0,1-d/520)**2.2*.7;if(v>th(X/cell|0,y/cell|0))x.fillRect(X,y,cell-1,cell-1)}
+ mark(x,MX,MY,84)}
+// 3 halftone ripples
+{const x=mk('t3','#0a0a0b');const st=9;for(let y=st/2;y<H;y+=st)for(let X=st/2;X<W;X+=st){const d=Math.hypot(X-MX,y-MY);if(d<70)continue;const w=(Math.cos(d/26)+1)/2*Math.max(0,1-d/1100);const r=w*st*.42;if(r>.35){x.fillStyle='rgba(246,243,236,.28)';x.beginPath();x.arc(X,y,r,0,7);x.fill()}}mark(x,MX,MY,84)}
+// 4 scatter pixels (splash)
+{const x=mk('t4','#0a0a0b');seed=11;for(let k=0;k<2600;k++){const a=rnd()*6.283,r=60+Math.pow(rnd(),1.7)*1300;const X=MX+Math.cos(a)*r*1.0,y=MY+Math.sin(a)*r*.45;const s=rnd()<.12?4:2;if(Math.hypot(X-MX,y-MY)<78)continue;x.fillStyle=`rgba(246,243,236,${Math.max(.05,.5-r/2200)})`;x.fillRect(Math.round(X/4)*4,Math.round(y/4)*4,s,s)}grain(x,14);mark(x,MX,MY,84)}
+// 5 contour lines (noise topography)
+{const x=mk('t5','#0a0a0b');const sc=.0042;const img=x.getImageData(0,0,W*2,H*2),p=img.data;for(let y=0;y<H*2;y++)for(let X=0;X<W*2;X++){const v=fbm(X/2*sc+3,y/2*sc+7)*8;const f=v-Math.floor(v);const e=Math.min(f,1-f);if(e<.045&&Math.hypot(X/2-MX,y/2-MY)>80){const i=(y*W*2+X)*4;const a=.17*(1-e/.045);p[i]=p[i]*(1-a)+246*a;p[i+1]=p[i+1]*(1-a)+243*a;p[i+2]=p[i+2]*(1-a)+236*a}}x.putImageData(img,0,0);
+ mark(x,MX,MY,84)}
+// 6 scanlines + grain
+{const x=mk('t6','#0c0c0d');for(let y=0;y<H;y+=3){x.fillStyle=`rgba(246,243,236,${.025+.035*Math.max(0,1-Math.abs(y-MY)/200)})`;x.fillRect(0,y,W,1)}grain(x,18);mark(x,MX,MY,84)}
+// 7 concrete / noise
+{const x=mk('t7','#0a0a0b');const img=x.getImageData(0,0,W*2,H*2),p=img.data;for(let y=0;y<H*2;y++)for(let X=0;X<W*2;X++){const v=fbm(X*.006,y*.006);const n=(v-.5)*30+(Math.random()-.5)*16;const i=(y*W*2+X)*4;p[i]+=10+n;p[i+1]+=10+n;p[i+2]+=10+n}x.putImageData(img,0,0);mark(x,MX,MY,84)}
+// 8 paper with fibres + grain
+{const x=mk('t8','#f1ede4');grain(x,22);seed=3;x.strokeStyle='rgba(10,10,11,.035)';for(let k=0;k<900;k++){const X=rnd()*W,y=rnd()*H,a=rnd()*6.28,l=4+rnd()*14;x.beginPath();x.moveTo(X,y);x.lineTo(X+Math.cos(a)*l,y+Math.sin(a)*l);x.stroke()}mark(x,MX,MY,84,'#0a0a0b')}
+</script>
