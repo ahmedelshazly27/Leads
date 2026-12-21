@@ -45,8 +45,55 @@ const apps: Record<string, { bg: string; letter: string; name: string }> = {
   projects: { bg: "#3a3a3d", letter: "P", name: "Projects" },
 };
 export const appName = (a: string) => apps[a]?.name ?? a;
+const LOGOS: Record<string, ReactNode> = {
+  outlook: (
+    <>
+      <rect x="8.5" y="4" width="14" height="16" rx="1.6" fill="#0078D4" />
+      <path d="M8.5 8.6 15.5 13l7-4.4v9.8a1.6 1.6 0 0 1-1.6 1.6H10.1a1.6 1.6 0 0 1-1.6-1.6z" fill="#28A8EA" />
+      <rect x="1.5" y="6.5" width="11" height="11" rx="1.6" fill="#0A5BA8" />
+      <ellipse cx="7" cy="12" rx="2.5" ry="2.9" fill="none" stroke="#fff" strokeWidth="1.6" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="2.5" y="4" width="19" height="17.5" rx="2" fill="#28A8EA" />
+      <path d="M2.5 6a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v3.2h-19z" fill="#0A5BA8" />
+      <rect x="6.6" y="2" width="2" height="4.4" rx="1" fill="#0A5BA8" />
+      <rect x="15.4" y="2" width="2" height="4.4" rx="1" fill="#0A5BA8" />
+      {[0, 1, 2].flatMap((r) =>
+        [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={5.6 + c * 4.6} y={11.2 + r * 3.3} width="3.4" height="2.3" rx=".4" fill="#fff" opacity={r === 1 && c === 1 ? 1 : 0.78} />),
+      )}
+    </>
+  ),
+  onedrive: (
+    <>
+      <path d="M9.6 9.4a6.3 6.3 0 0 1 11.6 1.9L9.4 17z" fill="#0364B8" />
+      <path d="M9.4 17 20 11.8a4.2 4.2 0 0 1 2.5 7.2H11z" fill="#1490DF" />
+      <path d="M9.6 9.4A5.2 5.2 0 0 0 2 14.3 4.6 4.6 0 0 0 6.4 19H11l-1.6-2z" fill="#0078D4" />
+      <path d="M6.4 19H22.5a4.2 4.2 0 0 0-2.5-7.2L9.4 17l-3 2z" fill="#28A8EA" />
+    </>
+  ),
+  teams: (
+    <>
+      <circle cx="18.6" cy="6.4" r="2.3" fill="#7B83EB" />
+      <path d="M14.5 9.8h7.2a.8.8 0 0 1 .8.8v5a3.8 3.8 0 0 1-7.6.2z" fill="#7B83EB" />
+      <circle cx="12.6" cy="5.4" r="3" fill="#5059C9" />
+      <rect x="8" y="9.6" width="10" height="11" rx="3" fill="#5059C9" />
+      <rect x="1.5" y="7" width="11" height="11" rx="1.6" fill="#4B53BC" />
+      <path d="M4.3 9.9h6v1.7H8.1v4.3H6.5v-4.3H4.3z" fill="#fff" />
+    </>
+  ),
+};
 export function AppBadge({ app, size = 28 }: { app: string; size?: number }) {
   const m = apps[app] ?? apps.crm;
+  const logo = LOGOS[app];
+  if (logo)
+    return (
+      <svg className="fxw-applogo" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label={m.name}>
+        <title>{m.name}</title>
+        {logo}
+      </svg>
+    );
   return (
     <span className="fxw-app" style={{ width: size, height: size, background: m.bg, fontSize: size * 0.45 }} title={m.name}>
       {m.letter}

@@ -25,7 +25,7 @@ const nav: { id: View; label: string; group: string; n: string; app?: string; ic
   { id: "inbox", label: "Outlook", group: "Communications · M365", n: "02", app: "outlook" },
   { id: "calendar", label: "Calendar", group: "Communications · M365", n: "02", app: "calendar" },
   { id: "teams", label: "Teams", group: "Communications · M365", n: "02", app: "teams" },
-  { id: "docs", label: "Documents", group: "Communications · M365", n: "07", app: "onedrive" },
+  { id: "docs", label: "OneDrive", group: "Communications · M365", n: "07", app: "onedrive" },
   { id: "gov", label: "Governance", group: "Admin", n: "09", ico: "gov" },
 ];
 const scopes: { id: D.Scope; label: string }[] = [

@@ -1888,3 +1888,8 @@ kbd { font-family: "Geist Mono Variable", monospace; font-size: 10px; padding: 2
   .fxw-banner h1 { font-size: 36px; }
   .fxw-hero { background: linear-gradient(180deg, rgba(17,17,18,0.7), #111112 60%), url("/sites/flexilab/img/os/cta.webp") center top / cover no-repeat !important; }
 }
+
+.fxw-applogo {
+  display: block;
+  flex: none;
+}
