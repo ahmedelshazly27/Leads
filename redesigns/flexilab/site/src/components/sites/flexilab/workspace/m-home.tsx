@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import * as D from "./data";
+import { useLive } from "./live";
 import { useOS, type View } from "./store";
 import { AppBadge, Avatar, Card, CoTag, Empty, firstName, fmtH, Ico, Label, Pill } from "./ui";
 
@@ -63,10 +64,12 @@ export function ApprovalCard({ a, compact }: { a: D.Approval; compact?: boolean 
 export function Home() {
   const { scope, deals, tasks, approvals, projects, go, openAsk } = useOS();
   const sc = (co: D.Co) => D.inScope(scope, co);
-  const today = D.events.filter((e) => e.day === D.TODAY_IDX && sc(e.co));
+  const live = useLive();
+  const today = live ? live.events.filter((e) => e.day === live.todayIdx).sort((a, b) => a.start - b.start) : D.events.filter((e) => e.day === D.TODAY_IDX && sc(e.co));
   const myTasks = tasks.filter((t) => !t.done && sc(t.co));
   const pending = approvals.filter((a) => a.status === "pending" && sc(a.co));
-  const important = D.mails.filter((m) => m.ai !== "FYI" && sc(m.co));
+  const important = live ? live.mails.filter((m) => m.unread && m.ai !== "FYI").slice(0, 6) : D.mails.filter((m) => m.ai !== "FYI" && sc(m.co));
+  const hour = new Date().getHours();
   const cos = (["flexilab", "afterwave"] as const).filter((c) => scope === "all" || scope === c);
   const [taskTab, setTaskTab] = useState<"Mine" | "Overdue" | "Unassigned">("Mine");
   const taskList = myTasks.filter((t) => (taskTab === "Mine" ? t.owner === "ahmed" : taskTab === "Overdue" ? t.overdue : t.owner === null));
@@ -75,8 +78,8 @@ export function Home() {
     <div className="fxw-home">
       <section className="fxw-hero">
         <div>
-          <Label>Thursday, December 17</Label>
-          <h2>Good afternoon, Ahmed.</h2>
+          <Label>{live ? new Date().toLocaleDateString("en-GB", { weekday: "long", month: "long", day: "numeric" }) : "Thursday, December 17"}</Label>
+          <h2>{live ? `Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${live.user.name.split(" ")[0]}.` : "Good afternoon, Ahmed."}</h2>
           <p>
             {pending.length} decisions waiting · {myTasks.filter((t) => t.overdue).length} overdue tasks · {today.filter((e) => !e.past).length} meetings left today
           </p>
@@ -149,25 +152,30 @@ export function Home() {
           <ul className="fxw-list">
             {today.map((e) => (
               <li key={e.id} className="fxw-agenda" data-past={e.past}>
-                <time>{fmtH(e.start)}</time>
+                <time>{live ? new Date(0, 0, 0, Math.floor(e.start), Math.round((e.start % 1) * 60)).toTimeString().slice(0, 5) : fmtH(e.start)}</time>
                 <div>
                   <b>{e.title}</b>
-                  <span>{e.past ? "Done · notes ready" : e.who}</span>
+                  <span>{e.past ? (live ? "Done" : "Done · notes ready") : e.who}</span>
                 </div>
                 {e.past ? (
                   <button type="button" className="fxw-btn fxw-btn--xs" onClick={() => go("calendar", e.id)}>
                     Notes
                   </button>
                 ) : (
-                  e.teams && (
+                  e.teams &&
+                  ("joinUrl" in e && typeof e.joinUrl === "string" ? (
+                    <a className="fxw-join" href={e.joinUrl} target="_blank" rel="noreferrer">
+                      <Ico name="video" size={14} /> Join
+                    </a>
+                  ) : (
                     <button type="button" className="fxw-join">
                       <Ico name="video" size={14} /> Join
                     </button>
-                  )
+                  ))
                 )}
               </li>
             ))}
-            {myTasks
+            {(live ? [] : myTasks)
               .filter((t) => t.owner === "ahmed")
               .slice(0, 2)
               .map((t) => (
@@ -179,7 +187,7 @@ export function Home() {
                   </div>
                 </li>
               ))}
-            {today.length === 0 && <Empty>Nothing scheduled for this company.</Empty>}
+            {today.length === 0 && <Empty>{live ? "Nothing on your calendar today." : "Nothing scheduled for this company."}</Empty>}
           </ul>
         </Card>
 
@@ -219,7 +227,7 @@ export function Home() {
           <ul className="fxw-list">
             {important.map((m) => (
               <li key={m.id} className="fxw-intel">
-                <Pill s={m.ai} />
+                {live ? <Pill s="Sent">Unread</Pill> : <Pill s={m.ai} />}
                 <button type="button" className="fxw-textbtn" onClick={() => go("inbox", m.id)}>
                   <b>{m.from}</b> <span>{m.subject}</span>
                 </button>

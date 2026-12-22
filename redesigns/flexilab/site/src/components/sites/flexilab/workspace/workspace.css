@@ -1893,3 +1893,24 @@ kbd { font-family: "Geist Mono Variable", monospace; font-size: 10px; padding: 2
   display: block;
   flex: none;
 }
+
+/* ---------- live Microsoft 365 ---------- */
+.fxw-split--2 { grid-template-columns: 320px minmax(0, 1fr); }
+@media (max-width: 760px) { .fxw-split--2 { grid-template-columns: 1fr; } }
+.fxw-textarea { min-height: 180px; resize: vertical; font: inherit; }
+.fxw-live-err { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: 8px; font-size: 13px; color: var(--cream); background: rgba(228, 90, 71, 0.06); }
+.fxw-live-err span { color: var(--muted); }
+.fxw-presence { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.fxw-presence::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5fbf7f; }
+.fxw-presence[data-s="meeting"]::before { background: var(--accent); }
+.fxw-presence[data-s="focus"]::before { background: #c8a45a; }
+.fxw-presence[data-s="away"]::before { background: rgba(246, 243, 236, 0.3); }
+.fxw-me__who { min-width: 0; }
+.fxw-me__who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fxw-signout { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--muted); font: 11px "Geist Mono Variable", monospace; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.fxw-signout:hover { color: var(--cream); }
+.fxw-livecheck { display: flex !important; flex-direction: row !important; align-items: center; justify-content: flex-start; gap: 8px; align-self: flex-start; text-align: left; }
+.fxw-livecheck input { accent-color: var(--accent); }
+.fxw-sync[data-demo="true"] i { background: #c8a45a; }
+.fxw-banner__note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.fxw-crumbs .fxw-link { padding: 0; }

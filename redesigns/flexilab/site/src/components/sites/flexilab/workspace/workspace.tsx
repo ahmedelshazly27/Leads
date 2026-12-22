@@ -13,6 +13,8 @@ import { Home } from "./m-home";
 import { People } from "./m-people";
 import { Projects } from "./m-projects";
 import { CreateModal } from "./create";
+import { LiveCalendar, LiveDirectory, LiveDrive, LiveInbox, LiveProvider, LiveTeams, Photo, useLive, type LiveUser } from "./live";
+import { signOutAction } from "@/app/actions";
 import { OSProvider, useOS, type Creatable, type View } from "./store";
 import { AppBadge, appName, Avatar, CoTag, Ico, Label } from "./ui";
 
@@ -26,6 +28,7 @@ const nav: { id: View; label: string; group: string; n: string; app?: string; ic
   { id: "calendar", label: "Calendar", group: "Communications · M365", n: "02", app: "calendar" },
   { id: "teams", label: "Teams", group: "Communications · M365", n: "02", app: "teams" },
   { id: "docs", label: "OneDrive", group: "Communications · M365", n: "07", app: "onedrive" },
+  { id: "directory", label: "Directory", group: "Communications · M365", n: "08", ico: "people" },
   { id: "gov", label: "Governance", group: "Admin", n: "09", ico: "gov" },
 ];
 const scopes: { id: D.Scope; label: string }[] = [
@@ -35,22 +38,27 @@ const scopes: { id: D.Scope; label: string }[] = [
   { id: "shared", label: "Shared" },
 ];
 
-export function Workspace() {
-  return (
+export function Workspace({ user }: { user?: LiveUser }) {
+  const shell = (
     <OSProvider>
       <Shell />
     </OSProvider>
   );
+  return user ? <LiveProvider user={user}>{shell}</LiveProvider> : shell;
 }
+
+const M365_VIEWS: View[] = ["inbox", "calendar", "teams", "docs", "directory"];
 
 function Shell() {
   const { view, focus, go, scope, setScope, approvals, chans, toast, ask, openAsk, closeAsk, create } = useOS();
+  const live = useLive();
+  const navItems = live ? nav : nav.filter((n) => n.id !== "directory");
   const pending = approvals.filter((a) => a.status === "pending").length;
   const badge: Partial<Record<View, number>> = {
-    inbox: D.mails.filter((m) => m.unread).length,
-    teams: chans.reduce((n, c) => n + c.unread, 0),
+    inbox: (live ? live.mails : D.mails).filter((m) => m.unread).length,
+    teams: live ? 0 : chans.reduce((n, c) => n + c.unread, 0),
   };
-  const groups = [...new Set(nav.map((n) => n.group))];
+  const groups = [...new Set(navItems.map((n) => n.group))];
   const cur = nav.find((n) => n.id === view);
 
   useEffect(() => {
@@ -80,7 +88,7 @@ function Shell() {
           {groups.map((g) => (
             <div key={g} className="fxw-nav__group">
               <span className="fxw-nav__title">{g}</span>
-              {nav
+              {navItems
                 .filter((n) => n.group === g)
                 .map((n) => (
                   <button key={n.id} type="button" className="fxw-nav__item" data-active={view === n.id} onClick={() => go(n.id)}>
@@ -92,13 +100,28 @@ function Shell() {
             </div>
           ))}
         </nav>
-        <div className="fxw-me">
-          <Avatar id="ahmed" size={32} />
-          <div>
-            <b>Ahmed El Shazly</b>
-            <span>Founder · Admin</span>
+        {live ? (
+          <div className="fxw-me">
+            <Photo name={live.user.name} size={32} />
+            <div className="fxw-me__who">
+              <b>{live.user.name}</b>
+              <span>{live.user.email}</span>
+              <form action={signOutAction}>
+                <button type="submit" className="fxw-signout">
+                  Sign out
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="fxw-me">
+            <Avatar id="ahmed" size={32} />
+            <div>
+              <b>Ahmed El Shazly</b>
+              <span>Demo · sample data</span>
+            </div>
+          </div>
+        )}
       </aside>
 
       <main className="fxw-main">
@@ -118,8 +141,8 @@ function Shell() {
               <span>Ask or search…</span>
               <kbd>⌘K</kbd>
             </button>
-            <span className="fxw-sync">
-              <i /> M365 synced
+            <span className="fxw-sync" data-demo={!live}>
+              <i /> {live ? "Microsoft 365 connected" : "Demo · sample data"}
             </span>
             <button type="button" className="fxw-icon" aria-label={`${pending} pending decisions`} onClick={() => go("home")}>
               <Ico name="bell" />
@@ -131,6 +154,7 @@ function Shell() {
         <section className="fxw-banner" data-view={view} key={`b-${view}`}>
           <Label>Module {cur?.n} · Company OS</Label>
           <h1>{cur?.label}</h1>
+          {live && !M365_VIEWS.includes(view) && <p className="fxw-banner__note">Sample company records. Your mail, calendar, Teams, OneDrive and directory are live.</p>}
         </section>
 
         <div className="fxw-body" key={`${view}-${scope}-${focus ?? ""}`}>
@@ -139,10 +163,11 @@ function Shell() {
           {view === "erp" && <Erp />}
           {view === "projects" && <Projects />}
           {view === "people" && <People />}
-          {view === "inbox" && <Inbox />}
-          {view === "calendar" && <Calendar />}
-          {view === "teams" && <Teams />}
-          {view === "docs" && <Docs />}
+          {view === "inbox" && (live ? <LiveInbox /> : <Inbox />)}
+          {view === "calendar" && (live ? <LiveCalendar /> : <Calendar />)}
+          {view === "teams" && (live ? <LiveTeams /> : <Teams />)}
+          {view === "docs" && (live ? <LiveDrive /> : <Docs />)}
+          {view === "directory" && live && <LiveDirectory />}
           {view === "gov" && <Governance />}
         </div>
       </main>

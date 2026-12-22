@@ -5,7 +5,7 @@ import * as D from "./data";
 
 export type Creatable = "project" | "deal" | "lead" | "org" | "asset" | "task";
 export type Asset = D.AssetItem;
-export type View = "home" | "ai" | "crm" | "erp" | "projects" | "people" | "inbox" | "calendar" | "teams" | "docs" | "gov";
+export type View = "home" | "ai" | "crm" | "erp" | "projects" | "people" | "inbox" | "calendar" | "teams" | "docs" | "directory" | "gov";
 
 type Store = {
   scope: D.Scope;
