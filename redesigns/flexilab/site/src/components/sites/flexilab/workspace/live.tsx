@@ -4,7 +4,6 @@
 // on the server with the signed-in user's delegated token. Nothing here is sample data.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import * as D from "./data";
 import { AppBadge, Avatar, Card, Empty, FileIcon, fmtH, Ico, Label, Pill } from "./ui";
 
 /* ---------- fetch helpers ---------- */
@@ -67,8 +66,9 @@ const domainOf = (a?: string) => a?.split("@")[1]?.toLowerCase() ?? "";
 
 /* ---------- workspace-wide live state: who is signed in, mail and this week's calendar ---------- */
 export type LiveUser = { name: string; email: string };
-export type LMail = D.Mail & { webLink?: string; flagged: boolean; received: string };
-export type LEv = D.Ev & { startAt: Date; endAt: Date; allDay: boolean; joinUrl?: string; webLink?: string; location?: string; preview?: string; attendees: { name: string; email: string; response?: string }[] };
+export type LMail = { id: string; from: string; email: string; subject: string; preview: string; body: string; time: string; unread: boolean; focused: boolean; webLink?: string; flagged: boolean; received: string };
+type Kind = "client" | "internal" | "focus";
+export type LEv = { id: string; day: number; start: number; end: number; title: string; who: string; teams: boolean; kind: Kind; past: boolean; startAt: Date; endAt: Date; allDay: boolean; joinUrl?: string; webLink?: string; location?: string; preview?: string; attendees: { name: string; email: string; response?: string }[] };
 
 type Live = {
   user: LiveUser;
@@ -105,8 +105,7 @@ function toMail(m: GMail): LMail {
     time: when(m.receivedDateTime),
     received: m.receivedDateTime,
     unread: !m.isRead,
-    co: "shared",
-    ai: m.inferenceClassification === "other" ? "FYI" : "Needs reply",
+    focused: m.inferenceClassification !== "other",
     flagged: m.flag?.flagStatus === "flagged",
     webLink: m.webLink,
   };
@@ -119,7 +118,7 @@ function toEvent(e: GEvent, week: Date, myDomain: string): LEv | null {
   if (day < 0 || day > 4 || e.isCancelled) return null;
   const att = (e.attendees ?? []).map((a) => ({ name: a.emailAddress?.name ?? a.emailAddress?.address ?? "", email: a.emailAddress?.address ?? "", response: a.status?.response }));
   const external = att.some((a) => a.email && domainOf(a.email) !== myDomain);
-  const kind: D.Ev["kind"] = att.length === 0 ? "focus" : external ? "client" : "internal";
+  const kind: Kind = att.length === 0 ? "focus" : external ? "client" : "internal";
   const org = e.organizer?.emailAddress?.name ?? "";
   return {
     id: e.id,
@@ -130,7 +129,6 @@ function toEvent(e: GEvent, week: Date, myDomain: string): LEv | null {
     who: att.length ? att.slice(0, 3).map((a) => a.name.split(" ")[0]).join(", ") + (att.length > 3 ? ` +${att.length - 3}` : "") : org || "Just you",
     teams: e.isOnlineMeeting,
     kind,
-    co: "shared",
     past: en.getTime() < Date.now(),
     startAt: s,
     endAt: en,
@@ -231,12 +229,91 @@ function Loading({ what }: { what: string }) {
   return <p className="fxw-empty">Loading {what} from Microsoft 365…</p>;
 }
 
+/* ================= Home ================= */
+export function LiveHome({ open }: { open: (view: "inbox" | "calendar", focus?: string) => void }) {
+  const { user, mails, events, todayIdx, mailErr, calErr } = useL();
+  const today = events.filter((e) => e.day === todayIdx).sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+  const left = today.filter((e) => !e.past);
+  const unread = mails.filter((m) => m.unread && m.focused);
+  const upcoming = events.filter((e) => e.day > todayIdx).sort((a, b) => a.startAt.getTime() - b.startAt.getTime()).slice(0, 5);
+  const hour = new Date().getHours();
+  return (
+    <div className="fxw-home">
+      <section className="fxw-hero">
+        <div>
+          <Label>{new Date().toLocaleDateString("en-GB", { weekday: "long", month: "long", day: "numeric" })}</Label>
+          <h2>{`Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${user.name.split(" ")[0]}.`}</h2>
+          <p>
+            {unread.length} unread in Focused · {left.length} {left.length === 1 ? "meeting" : "meetings"} left today
+          </p>
+        </div>
+      </section>
+      {(mailErr || calErr) && <ErrorLine msg={[mailErr, calErr].filter(Boolean).join(" · ")} />}
+      <div className="fxw-grid">
+        <Card title="My day" action={<AppBadge app="calendar" size={20} />}>
+          <ul className="fxw-list">
+            {today.map((e) => (
+              <li key={e.id} className="fxw-agenda" data-past={e.past}>
+                <time>{e.allDay ? "All day" : hm(e.startAt)}</time>
+                <div>
+                  <button type="button" className="fxw-textbtn" onClick={() => open("calendar", e.id)}>
+                    <b>{e.title}</b>
+                  </button>
+                  <span>{e.past ? "Done" : e.who}</span>
+                </div>
+                {!e.past && e.joinUrl && (
+                  <a className="fxw-join" href={e.joinUrl} target="_blank" rel="noreferrer">
+                    <Ico name="video" size={14} /> Join
+                  </a>
+                )}
+              </li>
+            ))}
+            {today.length === 0 && <Empty>Nothing on your calendar today.</Empty>}
+          </ul>
+        </Card>
+        <Card title={`Unread · ${unread.length}`} className="fxw-span2" action={<button type="button" className="fxw-link" onClick={() => open("inbox")}><AppBadge app="outlook" size={20} /> Open Outlook</button>}>
+          <ul className="fxw-list">
+            {unread.slice(0, 8).map((m) => (
+              <li key={m.id} className="fxw-intel">
+                <Pill s="Sent">Unread</Pill>
+                <button type="button" className="fxw-textbtn" onClick={() => open("inbox", m.id)}>
+                  <b>{m.from}</b> <span>{m.subject}</span>
+                </button>
+                <span className="fxw-sub">{m.time}</span>
+              </li>
+            ))}
+            {unread.length === 0 && <Empty>Inbox zero in Focused.</Empty>}
+          </ul>
+        </Card>
+        <Card title="Later this week" className="fxw-span2" action={<AppBadge app="calendar" size={20} />}>
+          <ul className="fxw-list">
+            {upcoming.map((e) => (
+              <li key={e.id} className="fxw-agenda">
+                <time>{e.startAt.toLocaleDateString("en-GB", { weekday: "short" })}</time>
+                <div>
+                  <button type="button" className="fxw-textbtn" onClick={() => open("calendar", e.id)}>
+                    <b>{e.title}</b>
+                  </button>
+                  <span>
+                    {e.allDay ? "All day" : `${hm(e.startAt)}–${hm(e.endAt)}`} · {e.who}
+                  </span>
+                </div>
+              </li>
+            ))}
+            {upcoming.length === 0 && <Empty>Nothing else scheduled this week.</Empty>}
+          </ul>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
 /* ================= Outlook ================= */
-export function LiveInbox() {
+export function LiveInbox({ initial }: { initial?: string | null }) {
   const { mails, mailErr, reloadMail, setMails } = useL();
   const [filter, setFilter] = useState<"All" | "Unread" | "Focused" | "Other" | "Flagged">("All");
   const [q, setQ] = useState("");
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(initial ?? null);
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -249,7 +326,7 @@ export function LiveInbox() {
     }
   }, [mails.length, mailErr]);
 
-  const list = mails.filter((m) => filter === "All" || (filter === "Unread" ? m.unread : filter === "Flagged" ? m.flagged : filter === "Focused" ? m.ai !== "FYI" : m.ai === "FYI"));
+  const list = mails.filter((m) => filter === "All" || (filter === "Unread" ? m.unread : filter === "Flagged" ? m.flagged : filter === "Focused" ? m.focused : !m.focused));
   const m = mails.find((x) => x.id === sel) ?? list[0];
 
   const open = (x: LMail) => {
@@ -300,10 +377,10 @@ export function LiveInbox() {
               </div>
               <span className="fxw-mail__subj">{x.subject}</span>
               <span className="fxw-mail__prev">{x.preview}</span>
-              {(x.flagged || x.ai === "FYI") && (
+              {(x.flagged || !x.focused) && (
                 <span className="fxw-mail__tags">
                   {x.flagged && <Pill s="Needs reply">Flagged</Pill>}
-                  {x.ai === "FYI" && <Pill s="FYI">Other</Pill>}
+                  {!x.focused && <Pill s="FYI">Other</Pill>}
                 </span>
               )}
             </button>
@@ -417,9 +494,9 @@ function NewMail({ onDone }: { onDone: () => void }) {
 }
 
 /* ================= Calendar ================= */
-export function LiveCalendar() {
+export function LiveCalendar({ initial }: { initial?: string | null }) {
   const { events, calErr, reloadCal, week, setWeek, weekDays, todayIdx } = useL();
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(initial ?? null);
   const hours = Array.from({ length: 10 }, (_, i) => 8 + i);
   const ev = events.find((e) => e.id === sel) ?? events.find((e) => !e.past) ?? events[0];
   const now = new Date();

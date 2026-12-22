@@ -48,7 +48,6 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           <p className="fxs-err">Microsoft sign-in is not configured on this deployment yet.</p>
         )}
         <div className="fxs-foot">
-          <Link href="/workspace/demo">View the demo with sample data</Link>
           <Link href="/">Back to site</Link>
         </div>
       </main>

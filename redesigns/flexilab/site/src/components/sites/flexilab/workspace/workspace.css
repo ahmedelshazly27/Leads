@@ -1914,3 +1914,4 @@ kbd { font-family: "Geist Mono Variable", monospace; font-size: 10px; padding: 2
 .fxw-sync[data-demo="true"] i { background: #c8a45a; }
 .fxw-banner__note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
 .fxw-crumbs .fxw-link { padding: 0; }
+.fxw-me .fxw-initial { display: grid; place-items: center; flex: none; color: var(--cream); font-size: 13px; line-height: 1; }
