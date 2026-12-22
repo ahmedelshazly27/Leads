@@ -15,7 +15,7 @@ export default auth((req) => {
   }
   if (host === APP_HOST && pathname === "/") return NextResponse.redirect(new URL("/workspace", req.nextUrl.origin));
 
-  const protectedPath = pathname.startsWith("/api/m365") || pathname.startsWith("/workspace");
+  const protectedPath = pathname.startsWith("/api/m365") || pathname.startsWith("/api/db") || pathname.startsWith("/workspace");
   if (!protectedPath || req.auth?.user) return NextResponse.next();
   if (pathname.startsWith("/api/")) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   const url = new URL("/signin", req.nextUrl.origin);
@@ -24,5 +24,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/", "/signin", "/workspace/:path*", "/api/m365/:path*"],
+  matcher: ["/", "/signin", "/workspace/:path*", "/api/m365/:path*", "/api/db/:path*", "/api/db"],
 };

@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import type { ReactNode } from "react";
+import { byId, companies, type Co } from "./data";
 
 const paths: Record<string, ReactNode> = {
   home: <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" />,
@@ -104,6 +105,16 @@ export function Avatar({ id, size = 28 }: { id: string; size?: number }) {
   return (
     <span className="fxw-initial" style={{ width: size, height: size, fontSize: size * 0.4 }}>
       {id[0]?.toUpperCase()}
+    </span>
+  );
+}
+
+export const firstName = (id: string | null) => (id ? byId(id).name.split(" ")[0] : "Unassigned");
+
+export function CoTag({ co }: { co: Co }) {
+  return (
+    <span className="fxw-co" data-co={co}>
+      {companies[co].name}
     </span>
   );
 }

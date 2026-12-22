@@ -11,6 +11,7 @@ import {
 } from "react";
 import { A, services } from "./content";
 import { AfterwaveMark, AfterwaveWordmark } from "./icons";
+import { BookingForm } from "./booking-form";
 
 const BookingCtx = createContext<() => void>(() => {});
 export const useBooking = () => useContext(BookingCtx);
@@ -250,8 +251,6 @@ export function CtaSection({
   );
 }
 
-const TIMES = ["10am - 12pm", "12pm - 2pm", "2pm - 4pm", "4pm - 6pm"];
-
 function BookCallDrawer({
   open,
   onClose,
@@ -277,7 +276,7 @@ function BookCallDrawer({
         <div className="fx-book__head">
           <div>
             <h3>Book a call</h3>
-            <p>Tell us about your robots and what you need to test.</p>
+            <p>Pick a 30-minute slot. You&apos;ll get a calendar invite with a Teams link.</p>
           </div>
           <button
             type="button"
@@ -295,69 +294,7 @@ function BookCallDrawer({
             </svg>
           </button>
         </div>
-        <form
-          className="fx-book__form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onClose();
-          }}
-        >
-          <div className="fx-field">
-            <label htmlFor="bk-name">Full name</label>
-            <input id="bk-name" name="name" placeholder="Your name" required />
-          </div>
-          <div className="fx-field">
-            <label htmlFor="bk-phone">Phone</label>
-            <input
-              id="bk-phone"
-              name="phone"
-              type="tel"
-              placeholder="Phone number"
-            />
-          </div>
-          <div className="fx-field">
-            <label htmlFor="bk-email">Email</label>
-            <input
-              id="bk-email"
-              name="email"
-              type="email"
-              placeholder="Email"
-              required
-            />
-          </div>
-          <div className="fx-field">
-            <label htmlFor="bk-time">Preferred time</label>
-            <select id="bk-time" name="time" defaultValue="" required>
-              <option value="" disabled>
-                Select one...
-              </option>
-              {TIMES.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </div>
-          <div className="fx-field">
-            <label htmlFor="bk-note">Optional note</label>
-            <textarea
-              id="bk-note"
-              name="note"
-              placeholder="If you need to add something..."
-            />
-          </div>
-          <label className="fx-consent">
-            <input type="checkbox" required /> I allow Afterwave to store my
-            details for communication.
-          </label>
-          <div className="fx-book__foot">
-            <p>
-              We&apos;ll confirm your time via email within 24 hours. Calls are
-              free and non-binding.
-            </p>
-            <button type="submit" className="fx-btn fx-btn--cream">
-              Book now
-            </button>
-          </div>
-        </form>
+        <BookingForm open={open} onClose={onClose} />
       </aside>
     </div>
   );
