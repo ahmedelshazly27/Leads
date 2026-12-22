@@ -17,7 +17,8 @@ export const isCollection = (c: string): c is Collection => (COLLECTIONS as read
 async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${URL_}/rest/v1${path}`, {
     ...init,
-    headers: { apikey: KEY ?? "", Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", ...init.headers },
+    // New-style secret keys (sb_secret_…) go in the apikey header only; legacy JWT service_role keys also as Bearer.
+    headers: { apikey: KEY ?? "", ...(KEY?.startsWith("eyJ") ? { Authorization: `Bearer ${KEY}` } : {}), "Content-Type": "application/json", ...init.headers },
     cache: "no-store",
   });
   const text = await res.text();
