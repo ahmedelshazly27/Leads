@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:G;src:url(Geist-VariableFont_wght.ttf)}@font-face{font-family:GM;src:url(GeistMono-VariableFont_wght.ttf)}
+html,body{margin:0}
+.c{position:relative;overflow:hidden;background:#0a0a0b;color:#f4f1ea}
+.c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.m rect{fill:currentColor}
+.w{font-family:G;font-weight:500;letter-spacing:-.04em;line-height:1;position:relative;white-space:nowrap}
+.w sup{position:absolute;font-family:GM;font-weight:400;letter-spacing:.05em;opacity:.55}
+.mono{font-family:GM;letter-spacing:.04em}
+.ab{position:absolute;display:flex;align-items:center}
+canvas,svg.full{position:absolute;inset:0}
+</style></head><body><div id="r"></div>
+<script>
+const P=[[6,0],[7,0],[6,13],[7,13],[1,1],[12,1],[1,12],[12,12],[3,3],[10,3],[3,10],[10,10],[6,3],[7,3],[6,10],[7,10],[0,6],[0,7],[3,6],[3,7],[6,6],[7,6],[6,7],[7,7],[10,6],[10,7],[13,6],[13,7]];
+const mk=(s,st='')=>`<svg class="m" viewBox="0 0 14 14" width="${s}" height="${s}" style="${st}" shape-rendering="crispEdges">${P.map(([x,y])=>`<rect x="${x}" y="${y}" width=".9" height=".9"/>`).join('')}</svg>`;
+const word=fs=>`<span class="w" style="font-size:${fs}px;padding-right:${fs*.26}px">afterwave<sup style="font-size:${fs*.15}px;right:${-fs*.08}px;top:${fs*.04}px">TM</sup></span>`;
+const lock=(ms,fs,g)=>`${mk(ms)}<span style="width:${g}px"></span>${word(fs)}`;
+const id=new URLSearchParams(location.search).get('id');
+const S=(w,h,bg,ink,inner)=>`<div class="c" style="width:${w}px;height:${h}px;background:${bg};color:${ink}">${inner}</div>`;
+const grid=(w,h,step,col)=>{let s=`<svg class="full" width="${w}" height="${h}">`;for(let x=0;x<=w;x+=step)s+=`<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="${col}" stroke-width="1"/>`;for(let y=0;y<=h;y+=step)s+=`<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${col}" stroke-width="1"/>`;return s+'</svg>'};
+// deterministic waveform: sum of sines, with a burst
+const wave=(w,h,y0,amp,col,sw)=>{let d='';for(let x=0;x<=w;x+=1.5){const t=x/w;const env=.35+.65*Math.exp(-((t-.42)**2)/.004)+.25*Math.exp(-((t-.6)**2)/.0015);const v=Math.sin(x*.21)*.5+Math.sin(x*.057+1)*.35+Math.sin(x*.73)*.18;d+=(x?'L':'M')+x.toFixed(1)+' '+(y0+v*amp*env).toFixed(1)};return `<svg class="full" width="${w}" height="${h}"><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}"/></svg>`};
+const dither=(w,h,cell,from,to)=>{const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];let s=`<svg class="full" width="${w}" height="${h}" shape-rendering="crispEdges">`;for(let y=0;y<h;y+=cell)for(let x=0;x<w;x+=cell){const t=from+(to-from)*(x/w);if(t*16>B[(y/cell)%4][(x/cell)%4]+.5)s+=`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="#f4f1ea" opacity=".9"/>`}return s+'</svg>'};
+const tile=(w,h,s,gap)=>{let o='';for(let y=-s/2;y<h;y+=s+gap)for(let x=0;x<w;x+=s+gap){const a=Math.max(0,Math.min(1,(x/w-.05)*1.15));o+=`<div class="ab" style="left:${x}px;top:${y}px;opacity:${(.06+a*.34).toFixed(2)}">${mk(s)}</div>`}return o};
+const W=1128,H=191;
+const V={
+'logo-crop':S(400,400,'#0a0a0b','#f4f1ea',`<div class="ab" style="left:-150px;top:-150px">${mk(700)}</div>`),
+'logo-grid':S(400,400,'#f4f1ea','#0a0a0b',grid(400,400,25,'rgba(10,10,11,.12)')+`<div class="ab" style="inset:0;justify-content:center">${mk(200)}</div>`),
+'logo-dither':S(400,400,'#0a0a0b','#f4f1ea',dither(400,400,8,0,.55)+`<div class="ab" style="inset:0;justify-content:center"><div style="background:#0a0a0b;padding:26px">${mk(170)}</div></div>`),
+'logo-word':S(400,400,'#0a0a0b','#f4f1ea',`<div class="ab" style="left:40px;top:40px">${mk(64)}</div><div class="ab" style="left:38px;bottom:40px">${word(74)}</div>`),
+'logo-frame':S(400,400,'#f4f1ea','#f4f1ea',`<div class="ab" style="inset:36px;background:#0a0a0b;justify-content:center">${mk(170)}</div>`),
+'cover-motion':S(W,H,'#0a0a0b','#f4f1ea',`<img src="bird-row.jpg" style="object-position:50% 50%;filter:contrast(1.05) brightness(.95)"><div class="ab" style="inset:0;background:linear-gradient(90deg,rgba(10,10,11,0) 68%,rgba(10,10,11,.8) 90%)"></div><div class="ab" style="right:44px;bottom:28px">${lock(24,29,11)}</div>`),
+'cover-signal':S(W,H,'#0a0a0b','#f4f1ea',grid(W,H,24,'rgba(244,241,234,.05)')+wave(W,H,92,46,'rgba(244,241,234,.85)',1.4)+`<div class="ab mono" style="left:230px;top:16px;font-size:10px;opacity:.5">CH1 · VIBRATION · ILLUSTRATIVE</div><div class="ab" style="right:44px;bottom:26px;background:#0a0a0b;padding:8px 0 8px 14px">${lock(24,29,11)}</div>`),
+'cover-giant':S(W,H,'#0a0a0b','#f4f1ea',`<div class="ab" style="left:250px;bottom:-62px">${word(300)}</div><div class="ab" style="left:40px;top:28px">${mk(26)}</div>`),
+'cover-blueprint':S(W,H,'#f4f1ea','#0a0a0b',grid(W,H,16,'rgba(10,10,11,.07)')+`<svg class="full" width="${W}" height="${H}"><g stroke="#0a0a0b" stroke-width="1" fill="none" opacity=".55"><line x1="560" y1="20" x2="560" y2="171"/><line x1="400" y1="95.5" x2="720" y2="95.5"/><circle cx="560" cy="95.5" r="62"/><line x1="490" y1="171" x2="630" y2="171"/><line x1="490" y1="166" x2="490" y2="176"/><line x1="630" y1="166" x2="630" y2="176"/></g><text x="560" y="186" font-family="GM" font-size="9" text-anchor="middle" fill="#0a0a0b" opacity=".6">14 × 14</text><text x="728" y="99" font-family="GM" font-size="9" fill="#0a0a0b" opacity=".6">0.00, 0.00</text></svg><div class="ab" style="left:510px;top:45.5px">${mk(100)}</div><div class="ab" style="right:44px;bottom:28px">${lock(22,26,10)}</div>`),
+'cover-field':S(W,H,'#0a0a0b','#f4f1ea',tile(W,H,30,26)+`<div class="ab" style="right:44px;top:50%;transform:translateY(-50%);background:#0a0a0b;padding:14px 0 14px 18px">${lock(30,36,13)}</div>`),
+'cover-statement':S(W,H,'#f4f1ea','#0a0a0b',`<div class="ab" style="right:48px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:flex-end;text-align:right"><div class="w" style="font-size:38px;letter-spacing:-.035em;white-space:normal;max-width:560px;line-height:1.08;text-wrap:balance">Testing that keeps up with intelligent machines.</div><div style="margin-top:16px;display:flex;align-items:center">${lock(15,18,7)}</div></div>`),
+};
+document.getElementById('r').innerHTML=V[id];
+</script></body></html>
