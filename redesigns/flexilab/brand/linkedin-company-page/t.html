@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:G;src:url(Geist-VariableFont_wght.ttf)}@font-face{font-family:GM;src:url(GeistMono-VariableFont_wght.ttf)}
+html,body{margin:0;background:#000}
+.c{position:relative;overflow:hidden;background:#0a0a0b;color:#f4f1ea}
+.c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sh{position:absolute;inset:0}
+.m rect{fill:currentColor}
+.w{font-family:G;font-weight:500;letter-spacing:-.04em;line-height:1;position:relative}
+.w sup{position:absolute;font-family:GM;font-weight:400;letter-spacing:.05em;opacity:.55}
+.lab{font-family:GM;text-transform:uppercase;letter-spacing:.22em;opacity:.7}
+.ab{position:absolute;display:flex;align-items:center}
+</style></head><body><div id="r"></div>
+<script>
+const P=[[6,0],[7,0],[6,13],[7,13],[1,1],[12,1],[1,12],[12,12],[3,3],[10,3],[3,10],[10,10],[6,3],[7,3],[6,10],[7,10],[0,6],[0,7],[3,6],[3,7],[6,6],[7,6],[6,7],[7,7],[10,6],[10,7],[13,6],[13,7]];
+const mark=s=>`<svg class="m" viewBox="0 0 14 14" width="${s}" height="${s}" shape-rendering="crispEdges">${P.map(([x,y])=>`<rect x="${x}" y="${y}" width=".9" height=".9"/>`).join('')}</svg>`;
+const word=(fs)=>`<span class="w" style="font-size:${fs}px;padding-right:${fs*.26}px">afterwave<sup style="font-size:${fs*.15}px;right:${-fs*.08}px;top:${fs*.04}px">TM</sup></span>`;
+const lock=(ms,fs,gap)=>`${mark(ms)}<span style="width:${gap}px"></span>${word(fs)}`;
+const id=new URLSearchParams(location.search).get('id');
+const L=(bg,ink,inner,extra='')=>`<div class="c" style="width:400px;height:400px;background:${bg};color:${ink}">${inner}${extra}</div>`;
+const center=h=>`<div class="ab" style="inset:0;justify-content:center">${h}</div>`;
+const img=(src,pos,f,sh)=>`<img src="${src}" style="object-position:${pos};filter:${f||'none'}"><div class="sh" style="background:${sh}"></div>`;
+const B=(inner)=>`<div class="c" style="width:1128px;height:191px">${inner}</div>`;
+const rlock=(ms=34,fs=40,r=56,b=null)=>`<div class="ab" style="right:${r}px;${b==null?'top:50%;transform:translateY(-50%)':'bottom:'+b+'px'}">${lock(ms,fs,14)}</div>`;
+const V={
+ 'logo-ink':L('#0a0a0b','#f4f1ea',center(mark(196))),
+ 'logo-paper':L('#f4f1ea','#0a0a0b',center(mark(196))),
+ 'logo-concrete':L('#2a2a2a','#f4f1ea',img('wall-panels.png','38% 50%','grayscale(1) brightness(.62) contrast(1.05)','rgba(10,10,11,.15)')+center(mark(196))),
+ 'logo-etching':L('#0a0a0b','#f4f1ea',img('c-under-bridges.jpg','70% 30%','brightness(.3) contrast(1.1)','')+center(mark(196))),
+ 'logo-stacked':L('#0a0a0b','#f4f1ea',`<div class="ab" style="inset:0;flex-direction:column;justify-content:center">${mark(150)}<div style="height:34px"></div>${word(52)}</div>`),
+ 'cover-bridges':B(img('c-under-bridges.jpg','50% 44%','','linear-gradient(90deg,rgba(10,10,11,0) 40%,rgba(10,10,11,.7) 100%)')+rlock(30,36,48,30)),
+ 'cover-concrete':B(img('wall-panels.png','50% 50%','grayscale(1)','linear-gradient(90deg,rgba(10,10,11,0) 40%,rgba(10,10,11,.35) 100%)')+rlock(30,36,48,30)),
+ 'cover-arch':B(img('c-gothic-arch.jpg','50% 58%','','linear-gradient(90deg,rgba(10,10,11,0) 35%,rgba(10,10,11,.75) 100%)')+rlock(30,36,48,30)),
+ 'cover-ink':B(`<div class="ab" style="right:56px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:flex-end;text-align:right"><div class="w" style="font-size:40px;letter-spacing:-.035em">Physical AI <span style="font-family:'Instrument Serif',serif"></span>assurance</div><div class="lab" style="font-size:12px;margin-top:16px">Robot health · AI behaviour testing · Test infrastructure</div></div><div class="ab" style="left:40px;top:28px">${mark(22)}</div>`),
+ 'cover-robot':B(img('04-robot-wrist.png','50% 42%','grayscale(1) contrast(1.05)','linear-gradient(90deg,rgba(10,10,11,.0) 30%,rgba(10,10,11,.85) 78%)')+`<div class="ab" style="right:56px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:flex-end;text-align:right"><div class="w" style="font-size:30px;letter-spacing:-.03em;max-width:520px">Monitor and validate robots running physical AI.</div><div style="margin-top:18px;display:flex;align-items:center">${lock(16,19,8)}</div></div>`),
+};
+document.getElementById('r').innerHTML=V[id];
+</script></body></html>
