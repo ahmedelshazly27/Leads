@@ -152,20 +152,40 @@
   font-weight: 400;
   color: var(--text);
 }
-.fxc-systems {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.fxc-logos {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 0;
 }
-.fxc-systems li {
-  padding: 8px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  font-size: 15px;
-  line-height: 20px;
+.fxc-logos::before,
+.fxc-logos::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  background: linear-gradient(90deg, var(--bg), rgba(0, 0, 0, 0));
+}
+.fxc-logos::before {
+  left: 0;
+}
+.fxc-logos::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+.fxc-logos__track {
+  display: flex;
+  align-items: center;
+  gap: 80px;
+  width: max-content;
+  animation: fxc-scroll 30s linear infinite;
+}
+.fxc-logos__track span {
+  font-size: 20px;
+  line-height: 36px;
+  white-space: nowrap;
+  color: var(--muted);
 }
 
 /* about: image marquee */
@@ -212,7 +232,7 @@
   }
 }
 
-/* about: what we build */
+/* about: what we do */
 .fxc-numbers {
   padding: 80px 32px;
 }
@@ -226,19 +246,14 @@
 .fxc-num:last-child {
   border-bottom: 1px solid var(--line);
 }
-.fxc-num__name {
-  margin: 0;
-  font-size: 32px;
-  line-height: 36px;
-  letter-spacing: -0.5px;
-  font-weight: 400;
-  color: var(--text);
+.fxc-num .fx-label {
+  align-self: start;
 }
-.fxc-num__text {
-  margin: 0;
-  max-width: 520px;
-  padding-top: 6px;
-  color: var(--muted);
+.fxc-num__value {
+  font-size: 64px;
+  line-height: 60px;
+  letter-spacing: -2.5px;
+  color: var(--text);
 }
 
 /* about: leadership */
@@ -805,9 +820,9 @@
   .fxc-num {
     grid-template-columns: 1fr;
   }
-  .fxc-num__name {
-    font-size: 26px;
-    line-height: 30px;
+  .fxc-num__value {
+    font-size: 48px;
+    line-height: 48px;
   }
   .fxc-team__grid {
     gap: 24px 12px;

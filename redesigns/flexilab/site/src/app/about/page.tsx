@@ -6,15 +6,15 @@ import Link from "next/link";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
 import { A, jobs, posts } from "@/components/sites/flexilab/content";
 import { Reveal } from "@/components/sites/flexilab/interactive";
-import { DotLink, ImageMarquee, OpenApplication } from "@/components/sites/flexilab/pages/company";
+import { DotLink, ImageMarquee, OpenApplication, TextMarquee } from "@/components/sites/flexilab/pages/company";
 
 export const metadata: Metadata = { title: "About | Afterwave" };
 
-const builds = [
-  { label: "Software", text: "Python-based tools for writing, running and following tests." },
-  { label: "Integrations", text: "Reusable interfaces to instruments, sensors, controllers and robots." },
-  { label: "Automation", text: "Test sequences with limits, failure criteria and multi-rig coordination." },
-  { label: "Data infrastructure", text: "Synchronised measurements, monitoring, analytics and traceable reports." },
+const verbs = [
+  { label: "Instruments, sensors, controllers and rigs", value: "Connect" },
+  { label: "Test procedures, on one rig or many", value: "Automate" },
+  { label: "Limits, machine condition and test data", value: "Monitor" },
+  { label: "Hardware performance and AI behaviour", value: "Validate" },
 ];
 
 const systems = ["Powertrains", "Batteries", "Inverters", "Power electronics", "Motors and drives", "Test rigs", "Robots", "Physical AI"];
@@ -49,11 +49,7 @@ export default function AboutPage() {
           </div>
           <div className="fxc-mission__col">
             <span className="fx-label">What we work on</span>
-            <ul className="fxc-systems">
-              {systems.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
+            <TextMarquee items={systems} />
           </div>
         </Reveal>
       </section>
@@ -80,11 +76,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="fxc-numbers" aria-label="What we build">
-        {builds.map((b) => (
-          <div className="fxc-num" key={b.label}>
-            <h3 className="fxc-num__name">{b.label}</h3>
-            <p className="fxc-num__text">{b.text}</p>
+      <section className="fxc-numbers" aria-label="What we do">
+        {verbs.map((n) => (
+          <div className="fxc-num" key={n.value}>
+            <span className="fx-label">{n.label}</span>
+            <div className="fxc-num__value">{n.value}</div>
           </div>
         ))}
       </section>

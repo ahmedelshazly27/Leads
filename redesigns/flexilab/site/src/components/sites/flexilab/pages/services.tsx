@@ -9,9 +9,8 @@ import {
   healthPage,
   infraPage,
   workWithUs,
-  type Application,
   type Feature,
-  type Readout,
+  type Note,
   type Step,
 } from "./service-content";
 import { BookCallCard, ContactForm, LoopDiagram, ServiceTabs } from "./service-interactive";
@@ -37,114 +36,13 @@ function TalkButton() {
   return <BookCallButton className="fx-btn fx-btn--cream" label="Talk to an expert" />;
 }
 
-/** Small example readout laid over an image. Always carries an "Example" label. */
-function ReadoutCard({ readout }: { readout: Readout }) {
+/** Short note laid over an image, in place of a customer quote. */
+function NoteCard({ note }: { note: Note }) {
   return (
-    <div className="fxs-story fxs-readout">
-      <Label>{readout.label}</Label>
-      <p className="fxs-readout__title">{readout.title}</p>
-      <dl>
-        {readout.rows.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="fxs-story">
+      <Label>{note.label}</Label>
+      <p className="fxs-story__quote">{note.text}</p>
     </div>
-  );
-}
-
-function Applications({
-  id,
-  label,
-  title,
-  muted,
-  text,
-  items,
-  columns,
-}: {
-  id?: string;
-  label: string;
-  title: string;
-  muted: string;
-  text: string;
-  items: Application[];
-  columns: 2 | 3;
-}) {
-  return (
-    <section className="fxs-apps" id={id}>
-      <Reveal className="fxs-apps__head">
-        <div>
-          <Label>{label}</Label>
-          <h2 className="fx-h2">
-            {title} <span className="fx-mute">{muted}</span>
-          </h2>
-        </div>
-        <p className="fx-p">{text}</p>
-      </Reveal>
-      <div className="fxs-cells" data-cols={columns}>
-        {items.map((a) => (
-          <div key={a.title} className="fxs-cell">
-            <div>
-              {a.tag && <span className="fxs-mono fxs-accent fxs-cell__tag">{a.tag}</span>}
-              <h3 className="fxs-h6">{a.title}</h3>
-              <p className="fx-p">{a.text}</p>
-            </div>
-            <ul className="fxs-tags">
-              {a.tests.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function FeatureCells({ items }: { items: Feature[] }) {
-  return (
-    <div className="fxs-cells fxs-cells--plain" data-cols={3}>
-      {items.map((f) => (
-        <div key={f.title} className="fxs-cell">
-          <h3 className="fxs-large fxs-medium">{f.title}</h3>
-          <p className="fx-p">{f.text}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Condition grid: a fixed suite's few points next to the failing region a search would find. */
-const COLS = 14;
-const ROWS = 9;
-const FIXED = new Set(["2-1", "6-1", "2-4", "6-4", "2-7", "6-7"]);
-const fails = (x: number, y: number) => ((x - 11.4) / 3.3) ** 2 + ((y - 6.2) / 2.7) ** 2 < 1;
-function ScenarioMap({ x, y, note }: { x: string; y: string; note: string }) {
-  return (
-    <figure className="fxs-map">
-      <span className="fxs-mono fxs-map__y">{y} →</span>
-      <div
-        className="fxs-map__grid"
-        role="img"
-        aria-label="Grid of test conditions. Six fixed test points all pass, while a cluster of failures sits in a corner they do not cover."
-      >
-        {Array.from({ length: COLS * ROWS }, (_, i) => {
-          const cx = i % COLS;
-          const cy = Math.floor(i / COLS);
-          const kind = FIXED.has(`${cx}-${cy}`) ? "fixed" : fails(cx, cy) ? "fail" : "pass";
-          return <i key={i} data-kind={kind} />;
-        })}
-      </div>
-      <span className="fxs-mono fxs-map__x">{x} →</span>
-      <figcaption>
-        <span data-kind="fixed">Fixed test suite</span>
-        <span data-kind="pass">Found by search: passes</span>
-        <span data-kind="fail">Found by search: fails</span>
-        <em>{note}</em>
-      </figcaption>
-    </figure>
   );
 }
 
@@ -288,7 +186,6 @@ export function ServiceA({ service }: { service: Service }) {
     <>
       <section className="fxs-heroA">
         <Reveal>
-          <span className="fx-label fxs-eyebrow">{c.eyebrow}</span>
           <h1 className="fx-h1 fxs-heroA__title">
             {service.headline} <span className="fx-mute">{service.headlineMuted}</span>
           </h1>
@@ -311,7 +208,7 @@ export function ServiceA({ service }: { service: Service }) {
           </Link>
           <div className="fxs-heroA__side">
             <img src={`${A}/img/Graph-Image.webp`} alt="" />
-            <ReadoutCard readout={c.readout} />
+            <NoteCard note={c.note} />
           </div>
         </div>
       </section>
@@ -323,15 +220,6 @@ export function ServiceA({ service }: { service: Service }) {
             {c.approach.title} <span className="fx-mute">{c.approach.muted}</span>
           </h2>
         </Reveal>
-        <div className="fxs-signals">
-          {c.signals.map((g) => (
-            <div key={g.title}>
-              <h3 className="fxs-bold">{g.title}</h3>
-              <p className="fxs-small fx-mute">{g.text}</p>
-            </div>
-          ))}
-        </div>
-        <p className="fxs-small fx-mute">{c.signalsNote}</p>
       </section>
 
       <section className="fxs-tabsec">
@@ -344,34 +232,6 @@ export function ServiceA({ service }: { service: Service }) {
           }
           widget={<PhaseWidget {...c.widget} />}
         />
-      </section>
-
-      <Applications {...c.applications} columns={3} />
-
-      <section className="fxs-bridge">
-        <Reveal className="fxs-bridge__copy">
-          <Label>{c.bridge.label}</Label>
-          <h2 className="fx-h2">{c.bridge.title}</h2>
-          <p className="fx-p">{c.bridge.text}</p>
-          <Link href="/services/ai-behaviour-testing#loop" className="fx-btn fx-btn--cream">
-            {c.bridge.link}
-          </Link>
-        </Reveal>
-        <div className="fxs-bridge__pair">
-          {[c.bridge.from, c.bridge.to].map((m, i) => (
-            <div key={m.label} data-real={i === 1}>
-              <span className="fxs-mono">{m.label}</span>
-              <ul>
-                {m.rows.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <span className="fxs-bridge__arrow">
-            <ArrowIcon />
-          </span>
-        </div>
       </section>
 
       <section className="fxs-timeline">
@@ -422,11 +282,15 @@ export function ServiceB({ service }: { service: Service }) {
           </div>
           <div className="fxs-logobox__cell">
             <Label>Conditions we can vary</Label>
-            <ul className="fxs-tags fxs-tags--big">
-              {c.conditions.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
+            <div className="fxs-logobox__marquee">
+              <div className="fxs-logobox__track">
+                {[...c.conditions, ...c.conditions].map((t, i) => (
+                  <span key={i} aria-hidden={i >= c.conditions.length}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -458,20 +322,21 @@ export function ServiceB({ service }: { service: Service }) {
         </div>
       </section>
 
-      <section className="fxs-search">
-        <Reveal className="fxs-search__copy">
-          <Label>{c.search.label}</Label>
-          <h2 className="fx-h2">
-            {c.search.title} <span className="fx-mute">{c.search.muted}</span>
-          </h2>
-          <p className="fx-p">{c.search.text}</p>
-        </Reveal>
-        <ScenarioMap x={c.search.x} y={c.search.y} note={c.search.note} />
-      </section>
-
       <section className="fxs-features">
         <FeatureHead title={c.features.title} text={c.features.text} />
-        <FeatureCells items={c.features.items} />
+        <div className="fxs-fgrid4">
+          {c.features.items.map((f, i) => (
+            <div key={f.title} className="fxs-fgrid4__item">
+              <span className="fxs-icon">
+                <LineIcon d={FEATURE_ICONS[i]} />
+              </span>
+              <div>
+                <h3 className="fxs-large fxs-medium">{f.title}</h3>
+                <p className="fx-p">{f.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="fxs-loop" id="loop">
@@ -550,22 +415,15 @@ export function ServiceC({ service }: { service: Service }) {
       <section className="fxs-colC">
         <div className="fxs-colC__img">
           <img src={`${A}/img/IMG-3.webp`} alt="" />
-          <ReadoutCard readout={c.readout} />
+          <NoteCard note={c.note} />
         </div>
         <Reveal className="fxs-colC__copy">
           <Label>{c.column.label}</Label>
           <h2 className="fx-h2">{c.column.title}</h2>
           <p className="fx-p">{c.column.text}</p>
-          <ul className="fxs-list">
-            {c.column.list.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
           <TalkButton />
         </Reveal>
       </section>
-
-      <Applications id="applications" {...c.applications} columns={2} />
 
       <section className="fxs-timelineC">
         <Reveal>
@@ -603,37 +461,11 @@ export function ServiceC({ service }: { service: Service }) {
             <div className="fxs-fgrid3__media">
               <img src={`${A}/img/Graph-Image-2-p-500.webp`} alt="" />
               <div className="fxs-fgrid3__over">
-                <ReadoutCard readout={c.rigs} />
+                <PhaseWidget {...c.python} />
               </div>
             </div>
           </div>
         </div>
-        <FeatureCells items={c.features.more} />
-      </section>
-
-      <section className="fxs-python" id="python">
-        <Reveal className="fxs-python__copy">
-          <Label>{c.python.label}</Label>
-          <h2 className="fx-h2">
-            {c.python.title} <span className="fx-mute">{c.python.muted}</span>
-          </h2>
-          <p className="fx-p">{c.python.text}</p>
-          <dl>
-            {c.python.points.map((p) => (
-              <div key={p.title}>
-                <dt className="fxs-bold">{p.title}</dt>
-                <dd className="fxs-small fx-mute">{p.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
-        <figure className="fxs-code">
-          <div className="fxs-code__bar fxs-mono">{c.python.file}</div>
-          <pre tabIndex={0}>
-            <code>{c.python.code}</code>
-          </pre>
-          <figcaption className="fxs-small fx-mute">{c.python.note}</figcaption>
-        </figure>
       </section>
 
       <WorkWithUs service={service} />

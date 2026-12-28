@@ -1,41 +1,25 @@
 // Per-service page copy for /services/[slug]. Layouts A / B / C live in services.tsx.
-// Readouts, code and diagrams are examples and are labelled as such on the page.
 import { A } from "../content";
 
 export type Step = { label: string; title: string; text: string };
 export type Feature = { title: string; text: string };
-export type Readout = { label: string; title: string; rows: [string, string][] };
-export type Application = { title: string; text: string; tests: string[]; tag?: string };
+export type Note = { label: string; text: string };
 
 /* ---------- Service A: machine health monitoring ---------- */
 export const healthPage = {
-  eyebrow: "Hardware monitoring & analytics",
   heroCase: {
     title: "From vibration to verdict: monitoring machine health",
     href: "/insights/from-vibration-to-verdict",
   },
-  readout: {
-    label: "Example readout",
-    title: "Robot joint 3, drive unit",
-    rows: [
-      ["Vibration", "Above baseline"],
-      ["Motor current", "Within baseline"],
-      ["Temperature", "Within baseline"],
-      ["Next step", "Inspect bearing"],
-    ],
-  } satisfies Readout,
+  note: {
+    label: "Example",
+    text: "Vibration is above baseline on one joint. Current and temperature haven't changed.",
+  } satisfies Note,
   approach: {
     label: "Our approach",
-    title: "We learn how a machine normally runs, then track what changes.",
-    muted: "The same monitoring works for robots, motors, inverters, powertrains and other equipment.",
+    title: "We measure signals such as vibration, current, temperature, motion and force.",
+    muted: "The right mix depends on the hardware: a robot, a motor, an inverter or a complete powertrain.",
   },
-  signalsNote: "Examples of what we can measure. The right set depends on the hardware and the sensors available.",
-  signals: [
-    { title: "Vibration and NVH", text: "Bearings, gears, fixtures and rotating parts." },
-    { title: "Current, voltage and power", text: "Motors, drives, inverters and supplies under load." },
-    { title: "Temperature", text: "Sensor and thermal measurements over a shift or a test cycle." },
-    { title: "Motion and force", text: "Position, speed, torque and contact force, where available." },
-  ] satisfies Feature[],
   tabsTitle: "We turn hardware signals",
   tabsMuted: "into early insight",
   tabs: [
@@ -60,35 +44,13 @@ export const healthPage = {
     {
       tab: "Re-run the tests that matter",
       title: "Connect condition to behaviour",
-      text: "When the hardware changes, we re-run the tests that matter, so you know whether the machine still behaves as expected.",
+      text: "When the hardware changes, we re-run the tests that matter. Longer term, we want validated measurements to keep the machine's simulation model up to date too.",
       img: `${A}/img/IMG-3.webp`,
     },
   ],
   widget: {
     head: "Signal",
     items: ["Vibration and NVH", "Current and voltage", "Temperature", "Motion and force"],
-  },
-  applications: {
-    label: "Applications",
-    title: "One monitoring approach,",
-    muted: "many physical systems",
-    text: "Robot health monitoring is one application. The same baselines, anomaly detection and analytics carry over to other hardware.",
-    items: [
-      { title: "Robots", tag: "Robot health monitoring", text: "Follow joints, drives and end effectors as they wear.", tests: ["Joint vibration", "Motor current", "Repeatability"] },
-      { title: "Motors and drive units", text: "Track mechanical and electrical condition across load and speed.", tests: ["NVH", "Phase current", "Winding temperature"] },
-      { title: "Inverters", text: "See how power electronics respond to load and heat over time.", tests: ["Efficiency", "Voltage ripple", "Heatsink temperature"] },
-      { title: "Powertrains", text: "Relate torque, speed and vibration over long test runs.", tests: ["Torque", "Speed", "Gear vibration"] },
-      { title: "Batteries", text: "Watch cells and packs drift through charge and thermal cycles.", tests: ["Cell voltage", "Capacity", "Temperature spread"] },
-      { title: "Test rigs", text: "Monitor the equipment that produces your results as well.", tests: ["Actuators", "Cooling", "Sensor drift"] },
-    ] satisfies Application[],
-  },
-  bridge: {
-    label: "Monitoring and physical models",
-    title: "Measurements that describe the machine as it is today",
-    text: "Wear, friction, backlash and motor degradation slowly move a machine away from the model it was designed or trained with. Monitoring data can show how far. Our longer-term aim is to use validated measurements to keep physical models and digital twins up to date.",
-    link: "See how this connects to AI development",
-    from: { label: "As modelled", rows: ["Nominal friction", "No backlash", "New motor"] },
-    to: { label: "As measured", rows: ["Friction has changed", "Backlash present", "Motor has aged"] },
   },
   timelineTitle: "Every engagement starts with one workflow on one machine.",
   timelineMuted: "Monitoring runs at your factory, R&D site or partner lab.",
@@ -132,25 +94,14 @@ export const behaviourPage = {
       { title: "Scenario search", text: "Find hard conditions a fixed suite might miss." },
     ] satisfies Feature[],
   },
-  search: {
-    label: "Scenario search",
-    title: "Find where the model breaks,",
-    muted: "not only where you looked",
-    text: "Each square is one test of the same task under different conditions. A fixed suite checks a few points. Searching the space around them can reveal a whole region where the model fails.",
-    x: "Occlusion",
-    y: "Lighting",
-    note: "Illustration, not measured data",
-  },
   features: {
     title: "From a scenario to a reproducible result",
     text: "Testing starts in simulation and moves to selected physical hardware at your factory, R&D site or partner lab.",
     items: [
-      { title: "Scenario generation", text: "Create variations of a task automatically instead of writing every test case by hand." },
-      { title: "Challenging conditions", text: "Search for the combinations that push a model or policy towards failure." },
-      { title: "Operating conditions", text: "Vary lighting, object positions, occlusion, speed, payload and more." },
+      { title: "Scenario generation and search", text: "Create variations of a task automatically and look for the conditions that push a model towards failure." },
+      { title: "Changing conditions", text: "Vary lighting, object positions, occlusion, speed, payload and other operating conditions." },
       { title: "Version comparison", text: "Run different models and policies on the same scenarios and see what changed." },
-      { title: "Reproducible failures", text: "Save the scenario and configuration behind each failure, so it can be run again." },
-      { title: "Simulation, then hardware", text: "Cover many conditions in simulation, then confirm the ones that matter on a physical robot." },
+      { title: "Reproducible failures", text: "Save the scenario and configuration behind each failure, in simulation first and then on selected hardware." },
     ] satisfies Feature[],
   },
   loop: {
@@ -186,76 +137,34 @@ export const infraPage = {
   column: {
     label: "How it works",
     title: "Your labs and equipment, our software and data infrastructure",
-    text: "You keep your own labs, instruments and rigs. Afterwave supplies the software, integrations and data infrastructure that make them work as one system.",
-    list: [
-      "Powertrains and drive units",
-      "Batteries and battery packs",
-      "Inverters and power electronics",
-      "Electrical and electronic systems",
-      "Prototype and endurance testing",
-      "Robotics and other complex hardware",
-    ],
+    text: "You keep your own labs, instruments and rigs. We supply the software, integrations and data infrastructure for testing powertrains and drive units, batteries, inverters and power electronics, electronic systems, prototypes, robotics and other complex hardware.",
   },
-  readout: {
-    label: "Example test run",
-    title: "Battery pack, thermal cycling",
-    rows: [
-      ["Phase", "Warm soak"],
-      ["Pack voltage", "49.82 V"],
-      ["Chamber", "44.6 °C"],
-      ["Limits", "Within range"],
-    ],
-  } satisfies Readout,
-  applications: {
-    label: "Applications",
-    title: "Built for the test",
-    muted: "you need to run",
-    text: "The foundation stays the same. The instruments, sequences and limits change with the hardware.",
-    items: [
-      {
-        title: "Powertrain testing",
-        text: "Coordinate dynos, drives, coolant and data acquisition across load points and long endurance runs.",
-        tests: ["Efficiency maps", "Load and speed profiles", "NVH", "Endurance"],
-      },
-      {
-        title: "Battery testing",
-        text: "Run cyclers and climate chambers together, with voltage, current and temperature limits watched throughout.",
-        tests: ["Charge and discharge cycling", "Thermal cycling", "Capacity and resistance", "Limit monitoring"],
-      },
-      {
-        title: "Inverter testing",
-        text: "Sequence supplies, loads, scopes and power analysers, and keep every waveform with the settings behind it.",
-        tests: ["Efficiency", "Switching behaviour", "Thermal performance", "Protection functions"],
-      },
-      {
-        title: "Robotics testing",
-        text: "Combine robot controllers, sensors and cameras in repeatable scenarios on the physical machine.",
-        tests: ["Repeatability", "Payload and speed", "Joint health", "AI behaviour"],
-      },
-    ] satisfies Application[],
-  },
+  note: {
+    label: "Example",
+    text: "Battery pack, thermal cycling. Supply, load and climate chamber run as one test.",
+  } satisfies Note,
   timelineTitle: "Every engagement starts with one workflow on one rig.",
   timelineMuted: "We build on the equipment already in your lab.",
   steps: [
     {
       label: "Step 01",
       title: "One workflow",
-      text: "We pick one valuable test on one rig and agree what it has to prove: the procedure, the measurements, the limits and the report you need. Outcome: a clear scope and success criteria.",
+      text: "We pick one valuable test on one rig and agree its procedure, limits and report. Outcome: a clear scope and success criteria.",
     },
     {
       label: "Step 02",
       title: "Connect and baseline",
-      text: "We connect power supplies, loads, chambers, sensors, controllers and data acquisition through reusable interfaces, then check the measurements against a known run. Outcome: signals you can trust.",
+      text: "We connect instruments, sensors, controllers and rigs, then check them against a known run. Outcome: signals you can trust.",
     },
     {
       label: "Step 03",
       title: "Automate and monitor",
-      text: "The procedure becomes an automated sequence. Data is synchronised while limits, failure criteria and operating conditions are monitored, and the test responds when one is crossed. Outcome: repeatable runs that need less supervision.",
+      text: "The procedure runs automatically while data, limits and failure criteria are monitored. Outcome: repeatable runs that need less supervision.",
     },
     {
       label: "Step 04",
       title: "Record and scale",
-      text: "Each run is stored with its settings, measurements, events and result. The same building blocks are then reused for the next test and the next rig. Outcome: traceable reports and a second workflow that starts further ahead.",
+      text: "Every run is stored with its settings and result, then reused across more rigs, with idle time and power use planned where relevant. Outcome: traceable reports.",
     },
   ] satisfies Step[],
   features: {
@@ -263,25 +172,17 @@ export const infraPage = {
     text: "Reusable connection, automation and data foundations, so the second test workflow is faster than the first.",
     items: [
       {
-        title: "Automate procedures",
-        text: "Turn test procedures into sequences that run the same way every time, from setup to safe shutdown.",
+        title: "Automated procedures",
+        text: "Test sequences run the same way every time and respond when a limit or failure criterion is reached.",
       },
       {
-        title: "Connect equipment",
-        text: "Bring instruments, sensors, controllers and test equipment from different vendors into one workflow.",
+        title: "Connected equipment",
+        text: "Instruments, sensors, controllers and rigs share reusable interfaces, with their data synchronised and traceable.",
       },
       {
-        title: "Coordinate rigs",
-        text: "Schedule and follow several test rigs from one place instead of one laptop per bench.",
+        title: "Python-based and open",
+        text: "Keep your scripts, libraries and analysis tools. The platform works with them instead of replacing them.",
       },
-    ] satisfies Feature[],
-    more: [
-      { title: "Reusable interfaces", text: "Test logic stays independent of the instrument, so equipment can be swapped without rewriting the test." },
-      { title: "Synchronised data", text: "Measurements from different sources are acquired, aligned in time and organised per run." },
-      { title: "Limits and failure criteria", text: "Operating conditions are checked during the test, with defined responses when a limit is crossed." },
-      { title: "Reporting and traceability", text: "Results stay linked to the procedure, configuration, equipment and hardware under test." },
-      { title: "Test and power optimisation", text: "Where relevant, plan rig use and test operation to reduce idle time and power consumption." },
-      { title: "AI workflows", text: "Structured test data gives AI tools something reliable to work with, from drafting sequences to reviewing results, with engineers in control." },
     ] satisfies Feature[],
   },
   widget: {
@@ -289,51 +190,13 @@ export const infraPage = {
     items: ["Connect rig", "Run sequence", "Check limits", "Record result"],
   },
   chips: [
-    ["CAN", "Ethernet", "Serial", "USB", "Modbus"],
+    ["Powertrains", "Batteries", "Inverters", "Robotics", "Electronics"],
     ["Power supplies", "Oscilloscopes", "Climate chambers", "Electronic loads"],
-    ["VISA", "GPIB", "Data loggers", "Power analysers", "Controllers"],
+    ["CAN", "Ethernet", "Modbus", "VISA", "Data loggers", "Controllers"],
   ],
-  rigs: {
-    label: "Example overview",
-    title: "Test rigs",
-    rows: [
-      ["Rig 01 · Battery", "Running"],
-      ["Rig 02 · Inverter", "Running"],
-      ["Rig 03 · Drive unit", "Setup"],
-      ["Rig 04 · Robot", "Queued"],
-    ],
-  } satisfies Readout,
   python: {
-    label: "Open by design",
-    title: "Python-based,",
-    muted: "and built to fit the tools you already use",
-    text: "Your engineers write and read tests in Python, with the full ecosystem available. Afterwave adds the connections, sequencing, monitoring and records around it. You don't have to replace working tools or move into a closed environment.",
-    points: [
-      { title: "Keep your libraries", text: "Use NumPy, pandas, SciPy or your own packages directly in a test." },
-      { title: "Keep your scripts", text: "Bring existing Python test code in step by step instead of starting over." },
-      { title: "Keep your data", text: "Take results into the analysis and reporting tools your team prefers." },
-    ] satisfies Feature[],
-    file: "inverter_efficiency.py",
-    code: `import pandas as pd
-from afterwave import Bench
-
-bench = Bench.connect("inverter-rig")
-supply = bench.equipment("dc_supply")
-load = bench.equipment("electronic_load")
-meter = bench.equipment("power_analyser")
-
-bench.guard("heatsink.temperature", below=85, unit="degC")
-
-results = []
-for current in [10, 20, 40, 80]:
-    load.current.set(current, unit="A")
-    bench.wait_until_stable("heatsink.temperature")
-    results.append(meter.read("p_in", "p_out"))
-
-df = pd.DataFrame(results)
-df["efficiency"] = df.p_out / df.p_in
-bench.report(df, title="Efficiency by load")`,
-    note: "Conceptual example. Exact interfaces may change.",
+    head: "Python",
+    items: ["Your scripts", "Your libraries", "Your instruments", "Your analysis tools"],
   },
   cta: {
     title: "Your lab and equipment,",

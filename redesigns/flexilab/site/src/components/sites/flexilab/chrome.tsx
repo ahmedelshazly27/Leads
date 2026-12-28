@@ -206,13 +206,7 @@ function SiteFooter() {
         </div>
         <div className="fx-footer__col">
           <h4 className="fx-label">Test infrastructure</h4>
-          <Link href="/services/test-infrastructure">Overview</Link>
-          <Link href="/services/test-infrastructure#applications">
-            Applications
-          </Link>
-          <Link href="/services/test-infrastructure#python">
-            Python platform
-          </Link>
+          <Link href="/services/test-infrastructure">Engineering test infrastructure</Link>
         </div>
         <div className="fx-footer__col">
           <h4 className="fx-label">Company</h4>
