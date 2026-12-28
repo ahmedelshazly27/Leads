@@ -9,9 +9,9 @@ import { DotLink, JobCard, OpenApplication, WhyIcon } from "@/components/sites/f
 export const metadata: Metadata = { title: "Careers | Afterwave" };
 
 const why = [
-  { title: "Connected testing", text: "Instruments, sensors, controllers and test rigs in one workflow." },
-  { title: "Repeatable results", text: "The same scenarios, run against every model version and robot." },
-  { title: "Evidence over time", text: "A clear record of what was tested, which model was used and what happened." },
+  { title: "Connected testing", text: "Integrate instruments, sensors, controllers and test rigs into one workflow." },
+  { title: "Repeatable results", text: "Automate procedures so a test runs the same way on every rig, machine and model version." },
+  { title: "Evidence over time", text: "Turn acquired data into monitoring, analytics and a clear record of what was tested." },
 ];
 
 export default function CareersPage() {
@@ -21,7 +21,7 @@ export default function CareersPage() {
         <div className="fxc-hero__body">
           <div className="fxc-hero__lead">
             <h1 className="fx-h1">Careers at Afterwave</h1>
-            <p className="fx-p">Join Afterwave and help industry trust the intelligent machines it runs.</p>
+            <p className="fx-p">Build the software and integrations that engineers use to test complex hardware and physical AI.</p>
           </div>
           <DotLink href="#positions">View open positions</DotLink>
         </div>
@@ -34,8 +34,8 @@ export default function CareersPage() {
             Afterwave isn&apos;t a test lab.
             <br />
             <span className="fx-mute">
-              Our people build testing that is connected, repeatable and data-driven, and take it to the factories and labs
-              where robots work.
+              Our people work on software infrastructure, hardware integration, test automation, data acquisition, monitoring
+              and analytics, and take it to the factories and labs where hardware is tested.
             </span>
           </p>
         </Reveal>

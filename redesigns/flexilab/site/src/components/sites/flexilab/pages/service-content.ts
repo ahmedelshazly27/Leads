@@ -1,135 +1,117 @@
-// Per-service page copy for /services/[slug]. Section structure follows the Modulabs
-// Service A / B / C templates; wording follows the Afterwave company overview.
+// Per-service page copy for /services/[slug]. Layouts A / B / C live in services.tsx.
+// Readouts, code and diagrams are examples and are labelled as such on the page.
 import { A } from "../content";
 
 export type Step = { label: string; title: string; text: string };
-export type Story = { quote: string; name: string; role: string; photo: string };
 export type Feature = { title: string; text: string };
-export type CaseSlide = {
-  logo: string;
-  logoAlt: string;
-  img: string;
-  stat: string;
-  statText: string;
-  quote: string;
-  name: string;
-  role: string;
-  photo: string;
-};
+export type Readout = { label: string; title: string; rows: [string, string][] };
+export type Application = { title: string; text: string; tests: string[]; tag?: string };
 
-// The four home-page testimonials (src/app/page.tsx), reused on the AI behaviour testing page.
-const people = {
-  tesla: {
-    logo: `${A}/logos/tesla.svg`,
-    logoAlt: "Tesla",
-    quote:
-      "Afterwave re-runs our scenario suite on every model update. We found a regression in testing and reproduced it on the physical robot the same day.",
-    name: "Joost van Dam",
-    role: "Robotics Validation Lead",
-    photo: `${A}/img/people/person-1.webp`,
-  },
-  siemens: {
-    logo: `${A}/logos/siemens.svg`,
-    logoAlt: "Siemens",
-    quote:
-      "Vibration and motor-current baselines flagged a joint that was drifting, long before it would have stopped the line.",
-    name: "Lena Hartmann",
-    role: "Head of Factory Automation",
-    photo: `${A}/img/people/person-2.webp`,
-  },
-  bmw: {
-    logo: `${A}/logos/bmw.svg`,
-    logoAlt: "BMW",
-    quote:
-      "Every robot deployment now comes with a clear test record: which model version, what was tested and what happened.",
-    name: "Arjun Mehta",
-    role: "Robot Integration Lead",
-    photo: `${A}/img/people/person-3.webp`,
-  },
-  bosch: {
-    logo: `${A}/logos/bosch.svg`,
-    logoAlt: "Bosch",
-    quote:
-      "Afterwave connected our rigs, sensors and controllers into one workflow. Our powertrain and battery tests now run automated, with every result organised.",
-    name: "Ingrid Solberg",
-    role: "Hardware Test Manager",
-    photo: `${A}/img/people/person-4.webp`,
-  },
-};
-
-export const companies = ["tesla", "siemens", "bosch", "nxp", "daf", "volvo", "schneiderelectric", "bmw"];
-
-/* ---------- Service A: robot health monitoring ---------- */
+/* ---------- Service A: machine health monitoring ---------- */
 export const healthPage = {
+  eyebrow: "Hardware monitoring & analytics",
   heroCase: {
-    title: "From vibration to verdict: monitoring robot health",
+    title: "From vibration to verdict: monitoring machine health",
     href: "/insights/from-vibration-to-verdict",
   },
-  heroStory: {
-    quote: "Baselines flagged a drifting joint long before it would have stopped the line.",
-    name: people.siemens.name,
-    role: people.siemens.role,
-    photo: people.siemens.photo,
-  } satisfies Story,
+  readout: {
+    label: "Example readout",
+    title: "Robot joint 3, drive unit",
+    rows: [
+      ["Vibration", "Above baseline"],
+      ["Motor current", "Within baseline"],
+      ["Temperature", "Within baseline"],
+      ["Next step", "Inspect bearing"],
+    ],
+  } satisfies Readout,
   approach: {
     label: "Our approach",
-    title: "We monitor vibration, NVH, motor current, voltage, temperature and motion.",
-    muted: "That means changes are caught before they become failures.",
+    title: "We learn how a machine normally runs, then track what changes.",
+    muted: "The same monitoring works for robots, motors, inverters, powertrains and other equipment.",
   },
-  tabsTitle: "We turn robot signals",
-  tabsMuted: "into early warnings",
+  signalsNote: "Examples of what we can measure. The right set depends on the hardware and the sensors available.",
+  signals: [
+    { title: "Vibration and NVH", text: "Bearings, gears, fixtures and rotating parts." },
+    { title: "Current, voltage and power", text: "Motors, drives, inverters and supplies under load." },
+    { title: "Temperature", text: "Sensor and thermal measurements over a shift or a test cycle." },
+    { title: "Motion and force", text: "Position, speed, torque and contact force, where available." },
+  ] satisfies Feature[],
+  tabsTitle: "We turn hardware signals",
+  tabsMuted: "into early insight",
   tabs: [
     {
-      tab: "Baselines per robot",
+      tab: "Baselines per machine",
       title: "Learn what normal looks like",
-      text: "We record each robot's vibration signature, motor current under load and temperature over a shift, so every later measurement has a reference.",
+      text: "We record each machine's vibration signature, electrical behaviour under load and temperature over time, so every later measurement has a reference.",
       img: `${A}/img/End-to-End.webp`,
     },
     {
       tab: "Anomaly detection",
       title: "Spot what has changed",
-      text: "Anomaly detection compares live signals with the baseline and highlights changes worth a closer look, from a worn bearing to a loose fixture.",
+      text: "Anomaly detection compares new signals with the baseline and highlights changes worth a closer look, from a worn bearing to a loose fixture.",
       img: `${A}/img/Feature-Image3.webp`,
     },
     {
-      tab: "Early detection",
-      title: "Act before it fails",
-      text: "A robot's physical condition changes its dynamics. Those changes show up in the signals long before they show up as failures or a stopped line.",
+      tab: "Early investigation",
+      title: "Investigate changes early",
+      text: "A change in the signals is a reason to look, not a verdict. We bring the relevant data together so engineers can find the cause and decide what to do.",
       img: `${A}/img/Feature-Image.webp`,
     },
     {
       tab: "Re-run the tests that matter",
       title: "Connect condition to behaviour",
-      text: "When the hardware changes, we re-run the tests that matter, so you know whether the robot still behaves as expected.",
+      text: "When the hardware changes, we re-run the tests that matter, so you know whether the machine still behaves as expected.",
       img: `${A}/img/IMG-3.webp`,
     },
   ],
   widget: {
     head: "Signal",
-    items: ["Vibration and NVH", "Motor current", "Temperature", "Motion"],
+    items: ["Vibration and NVH", "Current and voltage", "Temperature", "Motion and force"],
   },
-  timelineTitle: "Every engagement starts with one workflow on one robot.",
-  timelineMuted: "Testing happens at your factory, R&D site or partner lab.",
+  applications: {
+    label: "Applications",
+    title: "One monitoring approach,",
+    muted: "many physical systems",
+    text: "Robot health monitoring is one application. The same baselines, anomaly detection and analytics carry over to other hardware.",
+    items: [
+      { title: "Robots", tag: "Robot health monitoring", text: "Follow joints, drives and end effectors as they wear.", tests: ["Joint vibration", "Motor current", "Repeatability"] },
+      { title: "Motors and drive units", text: "Track mechanical and electrical condition across load and speed.", tests: ["NVH", "Phase current", "Winding temperature"] },
+      { title: "Inverters", text: "See how power electronics respond to load and heat over time.", tests: ["Efficiency", "Voltage ripple", "Heatsink temperature"] },
+      { title: "Powertrains", text: "Relate torque, speed and vibration over long test runs.", tests: ["Torque", "Speed", "Gear vibration"] },
+      { title: "Batteries", text: "Watch cells and packs drift through charge and thermal cycles.", tests: ["Cell voltage", "Capacity", "Temperature spread"] },
+      { title: "Test rigs", text: "Monitor the equipment that produces your results as well.", tests: ["Actuators", "Cooling", "Sensor drift"] },
+    ] satisfies Application[],
+  },
+  bridge: {
+    label: "Monitoring and physical models",
+    title: "Measurements that describe the machine as it is today",
+    text: "Wear, friction, backlash and motor degradation slowly move a machine away from the model it was designed or trained with. Monitoring data can show how far. Our longer-term aim is to use validated measurements to keep physical models and digital twins up to date.",
+    link: "See how this connects to AI development",
+    from: { label: "As modelled", rows: ["Nominal friction", "No backlash", "New motor"] },
+    to: { label: "As measured", rows: ["Friction has changed", "Backlash present", "Motor has aged"] },
+  },
+  timelineTitle: "Every engagement starts with one workflow on one machine.",
+  timelineMuted: "Monitoring runs at your factory, R&D site or partner lab.",
   steps: [
     {
       label: "Step 01",
       title: "One workflow",
-      text: "We start with one valuable workflow on one robot platform. Outcome: a clear scope for what to monitor.",
+      text: "We start with one valuable workflow on one machine or rig. Outcome: a clear scope for what to monitor.",
     },
     {
       label: "Step 02",
       title: "Establish baselines",
-      text: "We connect to the robot's signals and run repeatable scenarios. Outcome: a reference for normal condition.",
+      text: "We connect to the available signals and record repeatable runs. Outcome: a reference for normal condition.",
     },
     {
       label: "Step 03",
       title: "Compare and detect",
-      text: "Live signals are compared with the baseline and anomalies are flagged. Outcome: changes found early.",
+      text: "New signals are compared with the baseline and anomalies are flagged. Outcome: changes worth investigating.",
     },
     {
       label: "Step 04",
-      title: "Reproduce and record",
-      text: "When the hardware changes, the tests that matter are re-run. Outcome: a clear record of what happened.",
+      title: "Investigate and record",
+      text: "Engineers review the change and re-run the tests that matter. Outcome: a clear record of what happened.",
     },
   ] satisfies Step[],
 };
@@ -137,41 +119,65 @@ export const healthPage = {
 /* ---------- Service B: AI behaviour testing ---------- */
 export const behaviourPage = {
   mission: {
-    title: "We test what the intelligence does,",
-    muted: "so every model update comes with evidence instead of impressions",
+    title: "We look for the conditions where a model fails,",
+    muted: "so every update comes with evidence instead of impressions",
   },
+  conditions: ["Lighting", "Object position", "Occlusion", "Speed", "Payload", "Surface", "Camera angle", "Temperature"],
   system: {
     label: "How we test",
-    title: "Afterwave tests AI models and policies through repeatable scenarios and model comparisons",
-    text: "A new model can change how a robot behaves. We run the same scenarios against every version, compare the results and flag the differences that matter, so results stay understandable and reproducible.",
+    title: "Repeatable scenarios for what you know, scenario search for what you don't",
+    text: "A fixed test suite only finds the failures someone thought of. We run the same scenarios against every model version, then vary the conditions around them to search for the ones that make the model struggle.",
     tiles: [
       { title: "Regression testing", text: "Find what got worse after a model update." },
-      { title: "Model comparisons", text: "Compare versions on the same scenarios." },
+      { title: "Scenario search", text: "Find hard conditions a fixed suite might miss." },
     ] satisfies Feature[],
+  },
+  search: {
+    label: "Scenario search",
+    title: "Find where the model breaks,",
+    muted: "not only where you looked",
+    text: "Each square is one test of the same task under different conditions. A fixed suite checks a few points. Searching the space around them can reveal a whole region where the model fails.",
+    x: "Occlusion",
+    y: "Lighting",
+    note: "Illustration, not measured data",
   },
   features: {
-    title: "What every test run delivers",
-    text: "Testing runs on your robots, at your factory, R&D site or partner lab, using equipment already available there.",
+    title: "From a scenario to a reproducible result",
+    text: "Testing starts in simulation and moves to selected physical hardware at your factory, R&D site or partner lab.",
     items: [
-      { title: "Repeatable scenarios", text: "The same scenario, run the same way, on every model version." },
-      { title: "Model comparisons", text: "See how a new model or policy differs from the last one." },
-      { title: "Physical reproduction", text: "Regressions are reproduced on the physical robot, not just in a report." },
-      { title: "Clear test records", text: "What was tested, which model was used and what happened." },
+      { title: "Scenario generation", text: "Create variations of a task automatically instead of writing every test case by hand." },
+      { title: "Challenging conditions", text: "Search for the combinations that push a model or policy towards failure." },
+      { title: "Operating conditions", text: "Vary lighting, object positions, occlusion, speed, payload and more." },
+      { title: "Version comparison", text: "Run different models and policies on the same scenarios and see what changed." },
+      { title: "Reproducible failures", text: "Save the scenario and configuration behind each failure, so it can be run again." },
+      { title: "Simulation, then hardware", text: "Cover many conditions in simulation, then confirm the ones that matter on a physical robot." },
     ] satisfies Feature[],
   },
-  slides: [
-    { ...people.tesla, img: `${A}/img/Case-Author-2.png`, stat: "Same day", statText: "Regression reproduced on the robot" },
-    { ...people.siemens, img: `${A}/img/Case-Author.png`, stat: "Early", statText: "Drift detected before a line stop" },
-    { ...people.bmw, img: `${A}/img/Case-Author-1.png`, stat: "Every", statText: "Deployment with a clear test record" },
-    { ...people.bosch, img: `${A}/img/Case-Author-2.png`, stat: "Automated", statText: "Powertrain and battery tests" },
-  ] satisfies CaseSlide[],
+  loop: {
+    badge: "Longer-term vision",
+    title: "Connecting robot health",
+    muted: "with AI development",
+    text: "A robot changes as it works. Wear, friction, backlash and motor degradation move it away from the simulated robot its AI was trained on. We want to use monitoring data to close that gap.",
+    message: "The physical robot informs the simulation. The improved simulation informs the next generation of AI.",
+    note: "This is where we are heading. The full loop is not automated or available as a product today.",
+    steps: [
+      { side: "sim", title: "Train", text: "AI is trained using a simulated robot." },
+      { side: "real", title: "Deploy", text: "The AI is deployed on the real robot." },
+      { side: "real", title: "Change", text: "The robot's physical characteristics change over time." },
+      { side: "real", title: "Measure", text: "Monitoring detects and measures these changes." },
+      { side: "sim", title: "Update", text: "Validated measurements are used to update the physical model." },
+      { side: "sim", title: "Improve", text: "The updated model improves simulation, AI training and validation." },
+      { side: "sim", title: "Test again", text: "The updated AI is tested again before it goes back to the robot." },
+    ],
+  },
   contact: {
     title: "Let's test your robots together",
     text: "Tell us about your robots, your models and what you need to test.",
   },
 };
+export type LoopStep = { side: string; title: string; text: string };
 
-/* ---------- Service C: test infrastructure ---------- */
+/* ---------- Service C: engineering test infrastructure ---------- */
 export const infraPage = {
   mission: {
     title: "With Afterwave, every rig is connected,",
@@ -180,36 +186,76 @@ export const infraPage = {
   column: {
     label: "How it works",
     title: "Your labs and equipment, our software and data infrastructure",
-    text: "Customers use their own labs and equipment. Afterwave supplies the software, integrations and data infrastructure across powertrains, batteries, inverters, robotics and other complex hardware.",
+    text: "You keep your own labs, instruments and rigs. Afterwave supplies the software, integrations and data infrastructure that make them work as one system.",
+    list: [
+      "Powertrains and drive units",
+      "Batteries and battery packs",
+      "Inverters and power electronics",
+      "Electrical and electronic systems",
+      "Prototype and endurance testing",
+      "Robotics and other complex hardware",
+    ],
   },
-  columnStory: {
-    quote: "Our powertrain and battery tests now run automated, with every result organised.",
-    name: people.bosch.name,
-    role: people.bosch.role,
-    photo: people.bosch.photo,
-  } satisfies Story,
+  readout: {
+    label: "Example test run",
+    title: "Battery pack, thermal cycling",
+    rows: [
+      ["Phase", "Warm soak"],
+      ["Pack voltage", "49.82 V"],
+      ["Chamber", "44.6 °C"],
+      ["Limits", "Within range"],
+    ],
+  } satisfies Readout,
+  applications: {
+    label: "Applications",
+    title: "Built for the test",
+    muted: "you need to run",
+    text: "The foundation stays the same. The instruments, sequences and limits change with the hardware.",
+    items: [
+      {
+        title: "Powertrain testing",
+        text: "Coordinate dynos, drives, coolant and data acquisition across load points and long endurance runs.",
+        tests: ["Efficiency maps", "Load and speed profiles", "NVH", "Endurance"],
+      },
+      {
+        title: "Battery testing",
+        text: "Run cyclers and climate chambers together, with voltage, current and temperature limits watched throughout.",
+        tests: ["Charge and discharge cycling", "Thermal cycling", "Capacity and resistance", "Limit monitoring"],
+      },
+      {
+        title: "Inverter testing",
+        text: "Sequence supplies, loads, scopes and power analysers, and keep every waveform with the settings behind it.",
+        tests: ["Efficiency", "Switching behaviour", "Thermal performance", "Protection functions"],
+      },
+      {
+        title: "Robotics testing",
+        text: "Combine robot controllers, sensors and cameras in repeatable scenarios on the physical machine.",
+        tests: ["Repeatability", "Payload and speed", "Joint health", "AI behaviour"],
+      },
+    ] satisfies Application[],
+  },
   timelineTitle: "Every engagement starts with one workflow on one rig.",
   timelineMuted: "We build on the equipment already in your lab.",
   steps: [
     {
       label: "Step 01",
       title: "One workflow",
-      text: "We start with one valuable test workflow on one rig or robot platform. Outcome: a clear scope and success criteria.",
+      text: "We pick one valuable test on one rig and agree what it has to prove: the procedure, the measurements, the limits and the report you need. Outcome: a clear scope and success criteria.",
     },
     {
       label: "Step 02",
       title: "Connect and baseline",
-      text: "We connect instruments, sensors, controllers and test rigs, then run repeatable procedures. Outcome: reliable baselines.",
+      text: "We connect power supplies, loads, chambers, sensors, controllers and data acquisition through reusable interfaces, then check the measurements against a known run. Outcome: signals you can trust.",
     },
     {
       label: "Step 03",
       title: "Automate and monitor",
-      text: "Test procedures run automated while limits and failure criteria are monitored. Outcome: problems caught as they happen.",
+      text: "The procedure becomes an automated sequence. Data is synchronised while limits, failure criteria and operating conditions are monitored, and the test responds when one is crossed. Outcome: repeatable runs that need less supervision.",
     },
     {
       label: "Step 04",
       title: "Record and scale",
-      text: "Every result is collected, organised and recorded, ready to coordinate multiple rigs. Outcome: clear test results.",
+      text: "Each run is stored with its settings, measurements, events and result. The same building blocks are then reused for the next test and the next rig. Outcome: traceable reports and a second workflow that starts further ahead.",
     },
   ] satisfies Step[],
   features: {
@@ -217,17 +263,25 @@ export const infraPage = {
     text: "Reusable connection, automation and data foundations, so the second test workflow is faster than the first.",
     items: [
       {
-        title: "Automated procedures",
-        text: "Test procedures run the same way every time, with limits and failure criteria monitored throughout.",
+        title: "Automate procedures",
+        text: "Turn test procedures into sequences that run the same way every time, from setup to safe shutdown.",
       },
       {
-        title: "Organised test data",
-        text: "Data from instruments, sensors and controllers is collected, organised and turned into clear test results.",
+        title: "Connect equipment",
+        text: "Bring instruments, sensors, controllers and test equipment from different vendors into one workflow.",
       },
       {
-        title: "Multi-rig operation",
-        text: "Coordinate multiple test rigs and optimise test operation, including power use, across your lab.",
+        title: "Coordinate rigs",
+        text: "Schedule and follow several test rigs from one place instead of one laptop per bench.",
       },
+    ] satisfies Feature[],
+    more: [
+      { title: "Reusable interfaces", text: "Test logic stays independent of the instrument, so equipment can be swapped without rewriting the test." },
+      { title: "Synchronised data", text: "Measurements from different sources are acquired, aligned in time and organised per run." },
+      { title: "Limits and failure criteria", text: "Operating conditions are checked during the test, with defined responses when a limit is crossed." },
+      { title: "Reporting and traceability", text: "Results stay linked to the procedure, configuration, equipment and hardware under test." },
+      { title: "Test and power optimisation", text: "Where relevant, plan rig use and test operation to reduce idle time and power consumption." },
+      { title: "AI workflows", text: "Structured test data gives AI tools something reliable to work with, from drafting sequences to reviewing results, with engineers in control." },
     ] satisfies Feature[],
   },
   widget: {
@@ -235,16 +289,57 @@ export const infraPage = {
     items: ["Connect rig", "Run sequence", "Check limits", "Record result"],
   },
   chips: [
-    ["Powertrains", "Batteries", "Inverters", "Robotics", "Test rigs"],
-    ["Vibration", "Motor current", "Limits", "Temperature", "Voltage"],
-    ["Test records", "Failure criteria", "Power use", "Sensors", "Controllers"],
+    ["CAN", "Ethernet", "Serial", "USB", "Modbus"],
+    ["Power supplies", "Oscilloscopes", "Climate chambers", "Electronic loads"],
+    ["VISA", "GPIB", "Data loggers", "Power analysers", "Controllers"],
   ],
-  featureStory: {
-    quote: "Every robot deployment now comes with a clear test record.",
-    name: people.bmw.name,
-    role: people.bmw.role,
-    photo: people.bmw.photo,
-  } satisfies Story,
+  rigs: {
+    label: "Example overview",
+    title: "Test rigs",
+    rows: [
+      ["Rig 01 · Battery", "Running"],
+      ["Rig 02 · Inverter", "Running"],
+      ["Rig 03 · Drive unit", "Setup"],
+      ["Rig 04 · Robot", "Queued"],
+    ],
+  } satisfies Readout,
+  python: {
+    label: "Open by design",
+    title: "Python-based,",
+    muted: "and built to fit the tools you already use",
+    text: "Your engineers write and read tests in Python, with the full ecosystem available. Afterwave adds the connections, sequencing, monitoring and records around it. You don't have to replace working tools or move into a closed environment.",
+    points: [
+      { title: "Keep your libraries", text: "Use NumPy, pandas, SciPy or your own packages directly in a test." },
+      { title: "Keep your scripts", text: "Bring existing Python test code in step by step instead of starting over." },
+      { title: "Keep your data", text: "Take results into the analysis and reporting tools your team prefers." },
+    ] satisfies Feature[],
+    file: "inverter_efficiency.py",
+    code: `import pandas as pd
+from afterwave import Bench
+
+bench = Bench.connect("inverter-rig")
+supply = bench.equipment("dc_supply")
+load = bench.equipment("electronic_load")
+meter = bench.equipment("power_analyser")
+
+bench.guard("heatsink.temperature", below=85, unit="degC")
+
+results = []
+for current in [10, 20, 40, 80]:
+    load.current.set(current, unit="A")
+    bench.wait_until_stable("heatsink.temperature")
+    results.append(meter.read("p_in", "p_out"))
+
+df = pd.DataFrame(results)
+df["efficiency"] = df.p_out / df.p_in
+bench.report(df, title="Efficiency by load")`,
+    note: "Conceptual example. Exact interfaces may change.",
+  },
+  cta: {
+    title: "Your lab and equipment,",
+    muted: "connected, automated and recorded.",
+    text: "Tell us about one test you run today, and we'll show you where we would start.",
+  },
 };
 
 export const workWithUs = (service: string) => ({
@@ -253,7 +348,7 @@ export const workWithUs = (service: string) => ({
   text: `Ready to explore ${service.toLowerCase()} in detail?`,
   text2: "Connect with Afterwave and define your first workflow.",
   cards: [
-    { title: "Request a consultation", text: "Define your first workflow and robot platform with an engineer." },
+    { title: "Request a consultation", text: "Define your first workflow with an engineer." },
     { title: "Explore the platform", text: "See how monitoring, testing and evidence fit together.", href: "/#platform" },
   ],
 });

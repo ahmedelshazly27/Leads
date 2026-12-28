@@ -18,8 +18,8 @@ export default function InsightsPage() {
           <div className="fxi-headline">
             <h1 className="fx-h1 fxi-h1">Insights</h1>
             <p className="fxi-body">
-              Articles, case studies and notes on monitoring robot health, testing AI behaviour and building reliable
-              evidence for physical AI.
+              Notes on test automation, hardware integration, data acquisition, monitoring and analytics, and testing
+              physical AI.
             </p>
           </div>
           <Link href={`/insights/${featured.slug}`} className="fxi-large">

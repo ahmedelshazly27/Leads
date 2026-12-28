@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Afterwave | Physical AI assurance",
+  title: "Afterwave | Hardware testing and physical AI",
   description:
-    "Afterwave helps industry monitor and validate robots running physical AI.",
+    "Afterwave helps engineering teams connect, automate, monitor and validate complex physical systems, from hardware testing to physical AI.",
   robots: { index: false, follow: false },
 };
 

@@ -6,8 +6,6 @@ import { ArrowIcon } from "../icons";
 
 export const CAREERS_MAIL = "mailto:careers@afterwave.org";
 
-export const companies = ["tesla", "siemens", "bosch", "nxp", "daf", "volvo", "schneiderelectric", "bmw"];
-
 /** Secondary template button (red dot, glass background). */
 export function DotLink({ href, children }: { href: string; children: ReactNode }) {
   const external = href.startsWith("mailto:") || href.startsWith("http");
@@ -19,18 +17,6 @@ export function DotLink({ href, children }: { href: string; children: ReactNode 
     <Link href={href} className="fxc-btn">
       {children}
     </Link>
-  );
-}
-
-export function LogoMarquee() {
-  return (
-    <div className="fxc-logos">
-      <div className="fxc-logos__track">
-        {[...companies, ...companies].map((c, i) => (
-          <img key={i} src={`${A}/logos/${c}.svg`} alt={i < companies.length ? c : ""} />
-        ))}
-      </div>
-    </div>
   );
 }
 

@@ -93,8 +93,8 @@ export default async function CareerPage({ params }: Props) {
         </div>
         <aside className="fxc-apply">
           <div>
-            <p className="fxc-bold">Ready to build continuous assurance?</p>
-            <p className="fxc-small">Apply now and help industry trust the intelligent machines it runs.</p>
+            <p className="fxc-bold">Ready to build better testing?</p>
+            <p className="fxc-small">Apply now and help engineers trust the hardware and intelligent machines they work on.</p>
           </div>
           <DotLink href={`${CAREERS_MAIL}?subject=${encodeURIComponent(job.title)}`}>Apply now</DotLink>
         </aside>

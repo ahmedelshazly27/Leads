@@ -1,11 +1,9 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
 import { BookCallButton, useBooking } from "../chrome";
-import { ArrowIcon, ArrowLeftIcon } from "../icons";
-import type { CaseSlide } from "./service-content";
+import type { LoopStep } from "./service-content";
 
 /* ---------- Service A: tabbed section (Webflow tabs, ease-out fade) ---------- */
 type Tab = { tab: string; title: string; text: string; img: string };
@@ -60,97 +58,80 @@ export function ServiceTabs({ tabs, head, widget }: { tabs: Tab[]; head: ReactNo
   );
 }
 
-/* ---------- Service B: testimonial case carousel (autoplay 3s, 0.5s slide, infinite) ---------- */
-export function CaseCarousel({ slides }: { slides: CaseSlide[] }) {
-  const n = slides.length;
-  const [state, setState] = useState({ i: 0, prev: 0 });
-  const [paused, setPaused] = useState(false);
-  const go = (d: number) => setState((s) => ({ i: (s.i + d + n) % n, prev: s.i }));
+/* ---------- Service B: feedback loop between the physical robot and its simulation ---------- */
+const R = 190;
+const C = 260;
+/** Node centre for step i of n, clockwise from the top. */
+const at = (i: number, n: number, r = R) => {
+  const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+  return [Math.round((C + r * Math.cos(a)) * 10) / 10, Math.round((C + r * Math.sin(a)) * 10) / 10];
+};
+
+export function LoopDiagram({ steps }: { steps: LoopStep[] }) {
+  const n = steps.length;
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
-    const t = window.setInterval(() => setState((s) => ({ i: (s.i + 1) % n, prev: s.i })), 3500);
+    if (held || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => setActive((i) => (i + 1) % n), 3000);
     return () => window.clearInterval(t);
-  }, [paused, n]);
+  }, [held, n]);
 
-  const norm = (p: number) => {
-    let v = p;
-    if (v > n / 2) v -= n;
-    if (v < -n / 2) v += n;
-    return v;
+  const pick = (i: number) => {
+    setActive(i);
+    setHeld(true);
   };
+  const real = steps[active].side === "real";
 
   return (
-    <div
-      className="fxs-cases"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-    >
-      <div className="fxs-cases__track" aria-roledescription="carousel" aria-label="Testimonials">
-        {slides.map((s, k) => {
-          const pos = norm(k - state.i);
-          const was = norm(k - state.prev);
-          const jump = Math.abs(pos - was) > 1;
+    <div className="fxs-loop__grid" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+      <svg className="fxs-loop__svg" viewBox="0 0 520 520" aria-hidden="true">
+        <circle cx={C} cy={C} r={R} className="fxs-loop__ring" />
+        <circle
+          cx={C}
+          cy={C}
+          r={R}
+          pathLength={n}
+          className="fxs-loop__arc"
+          strokeDasharray={`${active} ${n}`}
+          transform={`rotate(-90 ${C} ${C})`}
+        />
+        {steps.map((s, i) => {
+          const [x, y] = at(i, n);
           return (
-            <article
-              key={s.name}
-              className="fxs-case"
-              data-pos={pos}
-              aria-hidden={pos !== 0}
-              aria-roledescription="slide"
-              style={
-                {
-                  "--pos": pos,
-                  transition: jump ? "none" : undefined,
-                  visibility: Math.abs(pos) > 1 ? "hidden" : "visible",
-                } as CSSProperties
-              }
-            >
-              <div className="fxs-case__media">
-                <img src={s.img} alt="" />
-                <div className="fxs-case__tag">
-                  <span className="fxs-accent">{s.stat}</span>
-                  <span className="fxs-accent">→</span>
-                  <span className="fx-mute">{s.statText}</span>
-                </div>
-              </div>
-              <img className="fxs-case__logo" src={s.logo} alt={s.logoAlt} />
-              <p className="fxs-case__quote">“{s.quote}”</p>
-              <div className="fxs-case__foot">
-                <div className="fxs-case__person">
-                  <img src={s.photo} alt="" />
-                  <div>
-                    <b>{s.name}</b>
-                    <span className="fx-mute">— {s.role}</span>
-                  </div>
-                </div>
-                <Link href="/#contact" className="fxs-case__link" tabIndex={pos === 0 ? 0 : -1}>
-                  View Case Study
-                  <span className="fxs-mini-btn">
-                    <ArrowIcon />
-                  </span>
-                </Link>
-              </div>
-            </article>
+            <g key={s.title} className="fxs-loop__node" data-side={s.side} data-on={i === active} onClick={() => pick(i)}>
+              <circle cx={x} cy={y} r={30} />
+              <text x={x} y={y + 5}>
+                {i + 1}
+              </text>
+            </g>
           );
         })}
-      </div>
-      <div className="fxs-cases__nav">
-        <button type="button" className="fxs-arrow-btn" aria-label="Previous testimonial" onClick={() => go(-1)}>
-          <ArrowLeftIcon />
-        </button>
-        <button type="button" className="fxs-arrow-btn" aria-label="Next testimonial" onClick={() => go(1)}>
-          <ArrowIcon />
-        </button>
-      </div>
+        <text x={C} y={C - 8} className="fxs-loop__side">
+          {real ? "Physical robot" : "Simulation and AI"}
+        </text>
+        <text x={C} y={C + 26} className="fxs-loop__now">
+          {steps[active].title}
+        </text>
+      </svg>
+      <ol className="fxs-loop__steps">
+        {steps.map((s, i) => (
+          <li key={s.title}>
+            <button type="button" data-on={i === active} aria-pressed={i === active} onClick={() => pick(i)} onFocus={() => pick(i)}>
+              <span className="fxs-mono">{i + 1}</span>
+              <span>{s.text}</span>
+              <span className="fxs-mono fxs-loop__where">{s.side === "real" ? "Physical" : "Simulation"}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
 
 /* ---------- Service B: contact form (look only; submit does nothing) ---------- */
-const SUBJECTS = ["AI behaviour testing", "Robot health monitoring", "Test infrastructure", "Something else"];
+const SUBJECTS = ["AI behaviour testing", "Machine health monitoring", "Engineering test infrastructure", "Something else"];
 const TIMES = ["10am - 12pm", "12pm - 2pm", "2pm - 4pm", "4pm - 6pm"];
 
 export function ContactForm() {

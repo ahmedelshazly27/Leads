@@ -10,13 +10,13 @@ const A = "/sites/flexilab";
 // Copy follows the Afterwave company overview (FA-OV-001, December 2026).
 const capabilities = [
   {
-    title: "Robot health monitoring",
-    text: "Monitors the physical condition of robots using signals such as vibration, NVH, motor current, voltage, temperature and motion.",
+    title: "Machine health monitoring",
+    text: "Monitors the physical condition of robots, motors, inverters and other equipment using signals such as vibration, NVH, current, voltage, temperature and motion.",
     img: `${A}/img/Article-Body-Image.webp`,
   },
   {
     title: "AI behaviour testing",
-    text: "Tests AI models and policies through repeatable scenarios, model comparisons and regression testing.",
+    text: "Tests AI models and policies through repeatable scenarios, scenario search, model comparisons and regression testing.",
     img: `${A}/img/Feature-Image.webp`,
   },
   {
@@ -31,44 +31,67 @@ const capabilities = [
   },
 ];
 
-const testimonials: Slide[] = [
+// What a customer gets back. Example values, labelled as examples on the page.
+const evidence: Slide[] = [
   {
-    logo: `${A}/logos/tesla.svg`,
-    quote: "Afterwave re-runs our scenario suite on every model update. We found a regression in testing and reproduced it on the physical robot the same day.",
-    name: "Joost van Dam",
-    role: "Robotics Validation Lead",
-    photo: `${A}/img/people/person-1.webp`,
+    kind: "Test run record",
+    title: "What was tested, on which setup, and how it ended.",
+    rows: [
+      ["Test", "Battery pack, thermal cycling"],
+      ["Configuration", "Saved with the run"],
+      ["Limits", "Checked throughout"],
+      ["Result", "Passed"],
+    ],
+    href: "/services/test-infrastructure",
+    link: "Engineering test infrastructure",
   },
   {
-    logo: `${A}/logos/siemens.svg`,
-    quote: "Vibration and motor-current baselines flagged a joint that was drifting, long before it would have stopped the line.",
-    name: "Lena Hartmann",
-    role: "Head of Factory Automation",
-    photo: `${A}/img/people/person-2.webp`,
+    kind: "Model comparison",
+    title: "What changed between two versions of a model.",
+    rows: [
+      ["Compared", "Version A and version B"],
+      ["Scenarios", "Identical for both"],
+      ["Regression", "Low light, partial occlusion"],
+      ["Reproduced", "On the physical robot"],
+    ],
+    href: "/services/ai-behaviour-testing",
+    link: "AI behaviour testing",
   },
   {
-    logo: `${A}/logos/bmw.svg`,
-    quote: "Every robot deployment now comes with a clear test record: which model version, what was tested and what happened.",
-    name: "Arjun Mehta",
-    role: "Robot Integration Lead",
-    photo: `${A}/img/people/person-3.webp`,
+    kind: "Condition report",
+    title: "How a machine has moved away from its baseline.",
+    rows: [
+      ["Machine", "Drive unit"],
+      ["Vibration", "Above baseline"],
+      ["Motor current", "Within baseline"],
+      ["Next step", "Inspect bearing"],
+    ],
+    href: "/services/machine-health-monitoring",
+    link: "Machine health monitoring",
   },
   {
-    logo: `${A}/logos/bosch.svg`,
-    quote: "Afterwave connected our rigs, sensors and controllers into one workflow. Our powertrain and battery tests now run automated, with every result organised.",
-    name: "Ingrid Solberg",
-    role: "Hardware Test Manager",
-    photo: `${A}/img/people/person-4.webp`,
+    kind: "Saved scenario",
+    title: "Everything needed to run a failure again.",
+    rows: [
+      ["Task", "Pick and place"],
+      ["Conditions", "Lighting, position, payload"],
+      ["Model version", "Recorded"],
+      ["Robot condition", "Recorded"],
+    ],
+    href: "/services/ai-behaviour-testing",
+    link: "AI behaviour testing",
   },
 ];
 
 const segments = [
-  { tag: "Afterwave", n: "01", title: "Factories", text: "Deploying physical AI-enabled robots and needing confidence in day-to-day operation.", img: `${A}/img/IMG-1.png` },
-  { tag: "Afterwave", n: "02", title: "Robot suppliers and integrators", text: "Delivering systems that need repeatable testing across models, sites and configurations.", img: `${A}/img/IMG-5.png` },
-  { tag: "Afterwave", n: "03", title: "Research and development labs", text: "Building and evaluating intelligent robots, with a need for controlled experiments and useful data.", img: `${A}/img/IMG-6.png` },
+  { title: "Hardware test teams", text: "Running powertrain, battery, inverter and electronics tests on their own rigs and instruments.", img: `${A}/img/IMG-3.webp`, href: "/services/test-infrastructure" },
+  { title: "Factories", text: "Deploying physical AI-enabled robots and needing confidence in day-to-day operation.", img: `${A}/img/IMG-1.png`, href: "/services/machine-health-monitoring" },
+  { title: "Robot suppliers and integrators", text: "Delivering systems that need repeatable testing across models, sites and configurations.", img: `${A}/img/IMG-5.png`, href: "/services/ai-behaviour-testing" },
+  { title: "Research and development labs", text: "Building and evaluating hardware and intelligent robots, with a need for controlled experiments.", img: `${A}/img/IMG-6.png`, href: "/services/test-infrastructure" },
 ];
 
-const companies = ["tesla", "siemens", "bosch", "nxp", "daf", "volvo", "schneiderelectric", "bmw"];
+// Interfaces, equipment and tools the platform is designed to work with.
+const connects = ["Python", "CAN", "Power supplies", "Ethernet", "Oscilloscopes", "Modbus", "Climate chambers", "VISA", "Data loggers", "Serial", "Robot controllers", "GPIB"];
 
 export default function Home() {
   return (
@@ -96,9 +119,9 @@ export default function Home() {
           <a href="#platform" className="fx-case">
             <img src={`${A}/img/Graph-Image.webp`} alt="" />
             <div className="fx-case__body">
-              <span>Afterwave helps industry monitor and validate robots running physical AI.</span>
+              <span>Afterwave helps engineering teams test, monitor and validate hardware and physical AI.</span>
               <span className="fx-case__foot">
-                <span className="fx-label">Physical AI assurance</span>
+                <span className="fx-label">Hardware · Physical AI</span>
                 <span className="fx-arrow fx-arrow--sm">
                   <ArrowIcon />
                 </span>
@@ -110,14 +133,14 @@ export default function Home() {
 
       {/* two connected businesses */}
       <section className="fx-expand" id="platform" aria-label="Two connected businesses">
-        <Link href="/services/robot-health-monitoring" className="fx-xcard">
+        <Link href="/services/machine-health-monitoring" className="fx-xcard">
           <img src={`${A}/img/Expandable-Image-p-1080.webp`} alt="Precision machinery under test" />
           <div className="fx-xcard__body">
             <div>
               <span className="fx-label fx-xcard__tag">Robots · Physical AI</span>
-              <h3>Physical AI assurance</h3>
+              <h3>Physical AI and robotics</h3>
               <p>
-                A platform for factories, robot suppliers, integrators and research labs to monitor robot health, test AI
+                A platform for factories, robot suppliers, integrators and research labs to monitor machine health, test AI
                 behaviour and create consistent evidence for deployment and operation.
               </p>
             </div>
@@ -144,13 +167,15 @@ export default function Home() {
         </Link>
       </section>
 
-      {/* company logo strip */}
-      <section className="fx-logos" aria-label="Companies">
-        <span className="fx-label">Companies we worked with</span>
+      {/* what the platform connects to */}
+      <section className="fx-logos" aria-label="Designed to connect with">
+        <span className="fx-label">Designed to connect what you already use</span>
         <div className="fx-marquee">
-          <div className="fx-marquee__track fx-marquee__track--logos">
-            {[...companies, ...companies].map((c, i) => (
-              <img key={i} className="fx-marquee__logo" src={`${A}/logos/${c}.svg`} alt={i < companies.length ? c : ""} />
+          <div className="fx-marquee__track">
+            {[...connects, ...connects].map((c, i) => (
+              <span key={i} className="fx-marquee__item" aria-hidden={i >= connects.length}>
+                {c}
+              </span>
             ))}
           </div>
         </div>
@@ -161,7 +186,7 @@ export default function Home() {
         <Reveal className="fx-column__media">
           <img className="fx-cover" src={`${A}/img/IMG-3-p-1080.webp`} alt="Close-up of robotic hardware" />
           <div className="fx-story">
-            <span className="fx-label">Robot health</span>
+            <span className="fx-label">Machine health</span>
             <div className="fx-story__row">
               <span>Vibration · NVH</span>
               <b className="fx-pass">Monitored</b>
@@ -204,7 +229,7 @@ export default function Home() {
               Detect changes early <span className="fx-mute">and make results reproducible.</span>
             </h2>
             <p className="fx-p">
-              A robot&apos;s physical condition can change its dynamics. A new AI model can change how it behaves.
+              A machine&apos;s physical condition can change its dynamics. A new AI model can change how it behaves.
               Afterwave connects these two sides.
             </p>
           </>
@@ -224,16 +249,16 @@ export default function Home() {
         ))}
       </Capabilities>
 
-      {/* testimonials */}
-      <section className="fx-testi" id="testimonials">
+      {/* what you get back */}
+      <section className="fx-testi" id="evidence">
         <div className="fx-testi__head">
-          <span className="fx-label">Testimonials</span>
+          <span className="fx-label">What you get back</span>
           <h2 className="fx-h2">
-            Proof <span className="fx-mute">in practice</span>
+            Evidence <span className="fx-mute">you can work with</span>
           </h2>
-          <p className="fx-p">Reliable evidence as intelligent machines change over time.</p>
+          <p className="fx-p">Every test leaves a record your team can check, share and run again.</p>
         </div>
-        <Slider slides={testimonials} />
+        <Slider slides={evidence} />
       </section>
 
       {/* who we work with */}
@@ -247,16 +272,12 @@ export default function Home() {
           </div>
           <BookCallButton />
         </div>
-        <div className="fx-insights__grid">
+        <div className="fx-insights__grid fx-insights__grid--4">
           {segments.map((c, i) => (
             <Reveal key={c.title} delay={i * 0.08}>
-              <a href="#contact" className="fx-icard">
+              <Link href={c.href} className="fx-icard">
                 <div className="fx-icard__img">
                   <img src={c.img} alt="" />
-                </div>
-                <div className="fx-icard__meta">
-                  <span className="fx-label">{c.tag}</span>
-                  <span>· {c.n}</span>
                 </div>
                 <h3>{c.title}</h3>
                 <p>{c.text}</p>
@@ -266,7 +287,7 @@ export default function Home() {
                     <ArrowIcon />
                   </span>
                 </span>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -281,7 +302,7 @@ export default function Home() {
           <h2 className="fx-h2">
             Continuous assurance
             <br />
-            <span className="fx-mute">throughout a robot&apos;s working life.</span>
+            <span className="fx-mute">throughout a machine&apos;s working life.</span>
           </h2>
           <p className="fx-p" style={{ maxWidth: 560 }}>
             From the condition of its hardware to the behaviour of the intelligence controlling it.

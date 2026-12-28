@@ -38,10 +38,10 @@ export function PostCard({ post }: { post: Post }) {
 const TABS = [
   { label: "All", type: null },
   { label: "Articles", type: "Article" },
-  { label: "Case studies", type: "Case study" },
+  { label: "Approach", type: "Approach" },
 ] as const;
 
-/** Tabbed listing: All / Articles / Case studies (template "tabs-cms"). */
+/** Tabbed listing: All / Articles / Approach (template "tabs-cms"). */
 export function InsightsListing({ posts }: { posts: Post[] }) {
   const [tab, setTab] = useState(0);
   const type = TABS[tab].type;

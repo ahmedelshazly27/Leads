@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
 import { services } from "@/components/sites/flexilab/content";
+import { infraPage } from "@/components/sites/flexilab/pages/service-content";
 import { ServiceA, ServiceB, ServiceC } from "@/components/sites/flexilab/pages/services";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -31,7 +32,7 @@ export default async function ServicePage({ params }: Props) {
       <main className="fxs">
         <Layout service={service} />
       </main>
-      <CtaSection />
+      <CtaSection {...(service.layout === "c" ? infraPage.cta : {})} />
     </SiteShell>
   );
 }

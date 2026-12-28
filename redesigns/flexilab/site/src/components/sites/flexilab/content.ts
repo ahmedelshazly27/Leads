@@ -14,40 +14,47 @@ export type Service = {
 
 export const services: Service[] = [
   {
-    slug: "robot-health-monitoring",
+    slug: "machine-health-monitoring",
     layout: "a",
-    name: "Robot health monitoring",
-    short: "Monitor the physical condition of every robot in operation.",
-    headline: "Detect changes in a robot's condition",
+    name: "Machine health monitoring",
+    short: "Hardware monitoring and analytics for robots, motors, inverters and more.",
+    headline: "Detect changes in a machine's condition",
     headlineMuted: "before they change its behaviour",
     intro:
-      "Afterwave monitors the physical condition of robots using signals such as vibration, NVH, motor current, voltage, temperature and motion, starting with baselines and anomaly detection.",
+      "Hardware monitoring and analytics for robots, motors, inverters, powertrains and other equipment.",
   },
   {
     slug: "ai-behaviour-testing",
     layout: "b",
     name: "AI behaviour testing",
-    short: "Test AI models and policies through repeatable scenarios.",
+    short: "Find the conditions where a model fails, and compare every version.",
     headline: "Test what the intelligence does",
     headlineMuted: "every time the model changes",
     intro:
-      "Afterwave tests AI models and policies through repeatable scenarios, model comparisons and regression testing, so results stay understandable and reproducible.",
+      "Afterwave tests AI models and policies through repeatable scenarios, scenario search, version comparisons and regression testing, so failures are found, understood and reproduced.",
   },
   {
     slug: "test-infrastructure",
     layout: "c",
-    name: "Test infrastructure",
-    short: "Connect rigs, automate procedures and keep every result.",
+    name: "Engineering test infrastructure",
+    short: "Connect, automate and record powertrain, battery, inverter and robotics tests.",
     headline: "Connect, automate and record",
     headlineMuted: "complex hardware tests",
     intro:
-      "Afterwave connects instruments, sensors, controllers and test rigs; automates test procedures; collects and organises data; monitors limits and failure criteria; and produces clear test results.",
+      "Test automation and data infrastructure for powertrains, batteries, inverters, electronics and robotics. Connect the equipment you already have, automate the procedure and keep every result.",
   },
+];
+
+/** The two service areas used in the navigation and footer. */
+const bySlug = (slug: string) => services.find((s) => s.slug === slug)!;
+export const serviceGroups = [
+  { name: "Physical AI and robotics", items: [bySlug("machine-health-monitoring"), bySlug("ai-behaviour-testing")] },
+  { name: "Engineering test infrastructure", items: [bySlug("test-infrastructure")] },
 ];
 
 export type Post = {
   slug: string;
-  type: "Article" | "Case study";
+  type: "Article" | "Approach";
   date: string;
   title: string;
   excerpt: string;
@@ -77,34 +84,34 @@ export const posts: Post[] = [
     slug: "from-vibration-to-verdict",
     type: "Article",
     date: "December 4, 2026",
-    title: "From vibration to verdict: monitoring robot health",
-    excerpt: "Vibration, NVH, motor current and temperature tell you how a robot is ageing. Baselines turn those signals into decisions.",
+    title: "From vibration to verdict: monitoring machine health",
+    excerpt: "Vibration, NVH, motor current and temperature tell you how a machine is ageing. Baselines turn those signals into decisions.",
     img: `${A}/img/IMG-5-p-1080.png`,
     author: "Afterwave",
     role: "Engineering",
     body: [
-      { text: "A robot's physical condition changes its dynamics. Worn bearings, loose fixtures and heating motors all show up in the signals long before they show up as failures." },
-      { heading: "Start with a baseline", text: "Monitoring begins by learning what normal looks like for each robot: its vibration signature, motor current under load and temperature over a shift. Anomaly detection then highlights changes worth a closer look." },
-      { heading: "Connect condition to behaviour", text: "When the hardware changes, the tests that matter can be re-run, so teams know whether the robot still behaves as expected." },
+      { text: "A machine's physical condition changes its dynamics. Worn bearings, loose fixtures and overheating motors can show up in the signals before they show up as failures, whether the machine is a robot, a drive unit or a test rig." },
+      { heading: "Start with a baseline", text: "Monitoring begins by learning what normal looks like for each machine: its vibration signature, motor current under load and temperature over a shift. Anomaly detection then highlights changes worth a closer look." },
+      { heading: "Connect condition to behaviour", text: "When the hardware changes, the tests that matter can be re-run, so teams know whether the machine still behaves as expected." },
     ],
   },
   {
     slug: "one-workflow-one-robot",
-    type: "Case study",
+    type: "Approach",
     date: "November 26, 2026",
-    title: "One workflow, one robot: where assurance starts",
-    excerpt: "Proving one valuable workflow on one robot platform is the fastest way to show what continuous assurance can do.",
+    title: "One workflow, one rig: where test automation starts",
+    excerpt: "Automating one valuable test on one rig is the fastest way to show what connected test infrastructure can do.",
     img: `${A}/img/IMG-2-p-1080.png`,
     author: "Afterwave",
     role: "Product",
     body: [
-      { text: "The first step is deliberately narrow: run repeatable scenarios, compare model versions, find a regression, reproduce it on the physical robot and produce a clear test record." },
+      { text: "The first step is deliberately narrow: pick one test, connect its instruments and controllers, automate the procedure, monitor its limits and produce a clear test record. On a powertrain rig that might be an endurance run. On a robot it might be one repeated task." },
       { heading: "Reusable foundations", text: "Underneath sit reusable connection, automation and data foundations, so the second workflow is faster than the first." },
     ],
   },
   {
     slug: "reproducing-a-regression-on-the-robot",
-    type: "Case study",
+    type: "Approach",
     date: "November 18, 2026",
     title: "Reproducing a model regression on the physical robot",
     excerpt: "Finding a regression in testing is half the job. Reproducing it on real hardware is what makes it actionable.",
@@ -134,7 +141,7 @@ export const posts: Post[] = [
     slug: "testing-where-the-robots-are",
     type: "Article",
     date: "October 29, 2026",
-    title: "Testing where the robots are",
+    title: "Testing where the hardware is",
     excerpt: "We do not own test laboratories. Hardware-in-the-loop and real-world testing happen at customer sites and partner labs.",
     img: `${A}/img/IMG-6-p-1080.png`,
     author: "Afterwave",
@@ -165,25 +172,25 @@ export type Job = {
 
 export const jobs: Job[] = [
   {
-    slug: "robotics-test-engineer",
-    title: "Robotics Test Engineer",
+    slug: "test-automation-engineer",
+    title: "Test Automation Engineer",
     department: "Engineering",
     type: "Full-time",
     mode: "Hybrid",
     location: "The Netherlands",
     posted: "Posted 3 days ago",
-    summary: "Design and run repeatable test scenarios for robots running physical AI, and reproduce regressions on real hardware at customer and partner sites.",
+    summary: "Automate tests on real hardware, from powertrains, batteries and inverters to robots running physical AI, at customer and partner sites.",
     teamSize: "6",
     hours: "Flexible",
     collaboration: "Product & ML Team",
     responsibilities: [
-      "Build repeatable scenarios that compare AI model versions on robot platforms.",
-      "Reproduce regressions on physical robots and produce clear test records.",
-      "Work on site with factories, integrators and research labs.",
+      "Turn manual test procedures into automated, repeatable sequences in Python.",
+      "Set up data acquisition, limits and failure criteria, and produce clear test records.",
+      "Work on site with factories, R&D facilities, integrators and partner labs.",
       "Turn field feedback into requirements for the test infrastructure.",
     ],
     requirements: [
-      "Experience testing robots, automation systems or complex hardware.",
+      "Experience testing powertrains, batteries, power electronics, robots or other complex hardware.",
       "Comfortable with Python and test automation.",
       "Hands-on with sensors, controllers and lab equipment.",
       "Clear written communication of test results.",
@@ -192,7 +199,7 @@ export const jobs: Job[] = [
   },
   {
     slug: "embedded-software-engineer",
-    title: "Embedded Software Engineer",
+    title: "Embedded Software Engineer, Hardware Integration",
     department: "Infrastructure",
     type: "Full-time",
     mode: "Remote",
@@ -218,13 +225,13 @@ export const jobs: Job[] = [
   },
   {
     slug: "applied-ml-engineer",
-    title: "Applied ML Engineer, Physical AI",
+    title: "Applied ML Engineer, Monitoring and Physical AI",
     department: "Machine Learning",
     type: "Full-time",
     mode: "Hybrid",
     location: "The Netherlands",
     posted: "Posted 1 week ago",
-    summary: "Develop anomaly detection for robot health signals and the evaluation methods that compare AI models and policies.",
+    summary: "Develop monitoring and analytics for hardware signals, and the evaluation methods that compare AI models and policies.",
     teamSize: "4",
     hours: "Flexible",
     collaboration: "Engineering & Product",
@@ -232,7 +239,7 @@ export const jobs: Job[] = [
       "Build baselines and anomaly detection on vibration, current and temperature data.",
       "Design model comparison and regression metrics for robot policies.",
       "Make results understandable for engineers and operators.",
-      "Work with real data from customer robots.",
+      "Work with real data from machines, robots and test rigs.",
     ],
     requirements: [
       "Experience with time-series ML or robot learning.",

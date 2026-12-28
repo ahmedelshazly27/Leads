@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { A, services } from "./content";
+import { A, serviceGroups } from "./content";
 import { AfterwaveMark, AfterwaveWordmark } from "./icons";
 import { BookingForm } from "./booking-form";
 
@@ -98,16 +98,34 @@ function SiteNav() {
               </svg>
             </button>
             <div className="fx-drop__menu" data-open={drop}>
-              {services.map((s) => (
-                <Link
-                  key={s.slug}
-                  href={`/services/${s.slug}`}
-                  onClick={() => setDrop(false)}
-                >
-                  <b>{s.name}</b>
-                  <span>{s.short}</span>
-                </Link>
-              ))}
+              {serviceGroups.map((g) =>
+                g.items.length > 1 ? (
+                  <div key={g.name} className="fx-drop__group">
+                    <span className="fx-drop__title">{g.name}</span>
+                    {g.items.map((s) => (
+                      <Link
+                        key={s.slug}
+                        href={`/services/${s.slug}`}
+                        onClick={() => setDrop(false)}
+                      >
+                        <b>{s.name}</b>
+                        <span>{s.short}</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div key={g.name} className="fx-drop__group">
+                    <Link
+                      href={`/services/${g.items[0].slug}`}
+                      className="fx-drop__solo"
+                      onClick={() => setDrop(false)}
+                    >
+                      <b className="fx-drop__title">{g.name}</b>
+                      <span>{g.items[0].short}</span>
+                    </Link>
+                  </div>
+                ),
+              )}
             </div>
           </div>
           <Link href="/about">About</Link>
@@ -135,16 +153,31 @@ function SiteNav() {
         </button>
       </div>
       <nav className="fx-mnav" data-open={menu} aria-label="Mobile">
-        {services.map((s) => (
-          <Link
-            key={s.slug}
-            href={`/services/${s.slug}`}
-            onClick={close}
-            className="fx-mnav__sub"
-          >
-            {s.name}
-          </Link>
-        ))}
+        {serviceGroups.map((g) =>
+          g.items.length > 1 ? (
+            <div key={g.name}>
+              <span className="fx-mnav__title">{g.name}</span>
+              {g.items.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={`/services/${s.slug}`}
+                  onClick={close}
+                  className="fx-mnav__sub"
+                >
+                  {s.name}
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <Link
+              key={g.name}
+              href={`/services/${g.items[0].slug}`}
+              onClick={close}
+            >
+              {g.name}
+            </Link>
+          ),
+        )}
         <Link href="/about" onClick={close}>
           About
         </Link>
@@ -164,18 +197,22 @@ function SiteFooter() {
     <footer className="fx-footer">
       <div className="fx-footer__top">
         <div className="fx-footer__col">
-          <h4 className="fx-label">Services</h4>
-          {services.map((s) => (
+          <h4 className="fx-label">Physical AI and robotics</h4>
+          {serviceGroups[0].items.map((s) => (
             <Link key={s.slug} href={`/services/${s.slug}`}>
               {s.name}
             </Link>
           ))}
         </div>
         <div className="fx-footer__col">
-          <h4 className="fx-label">Platform</h4>
-          <Link href="/#platform">Physical AI assurance</Link>
-          <Link href="/#capabilities">Capabilities</Link>
-          <Link href="/#who">Who we work with</Link>
+          <h4 className="fx-label">Test infrastructure</h4>
+          <Link href="/services/test-infrastructure">Overview</Link>
+          <Link href="/services/test-infrastructure#applications">
+            Applications
+          </Link>
+          <Link href="/services/test-infrastructure#python">
+            Python platform
+          </Link>
         </div>
         <div className="fx-footer__col">
           <h4 className="fx-label">Company</h4>
@@ -189,8 +226,9 @@ function SiteFooter() {
         </div>
         <div className="fx-footer__about">
           <p>
-            Afterwave helps industry monitor robot health, test model behaviour
-            and keep reliable evidence as intelligent machines change over time.
+            Afterwave helps engineering teams connect, automate, monitor and
+            validate complex physical systems, from traditional hardware testing
+            to physical AI.
           </p>
         </div>
       </div>
@@ -211,7 +249,7 @@ function SiteFooter() {
 /** The template's closing CTA block with the circuit-board video. */
 export function CtaSection({
   title = "Continuous assurance",
-  muted = "throughout a robot's working life.",
+  muted = "throughout a machine's working life.",
   text = "From the condition of its hardware to the behaviour of the intelligence controlling it.",
 }: {
   title?: string;

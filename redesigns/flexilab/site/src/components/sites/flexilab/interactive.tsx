@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowIcon, ArrowLeftIcon } from "./icons";
 
@@ -79,7 +80,7 @@ export function Capabilities({
   );
 }
 
-export type Slide = { logo: string; quote: string; name: string; role: string; photo: string };
+export type Slide = { kind: string; title: string; rows: [string, string][]; href: string; link: string };
 
 export function Slider({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
@@ -95,33 +96,33 @@ export function Slider({ slides }: { slides: Slide[] }) {
           const hidden = Math.abs(pos) > 1;
           return (
             <article
-              key={s.name}
+              key={s.kind}
               className="fx-slide"
               data-pos={pos}
               aria-hidden={pos !== 0}
               style={{ transform: `translateX(${pos * 704}px)`, visibility: hidden ? "hidden" : "visible" }}
             >
               <div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="fx-slide__logo" src={s.logo} alt="" />
-                <p className="fx-slide__quote">“{s.quote}”</p>
-              </div>
-              <div className="fx-slide__foot">
-                <div className="fx-slide__person">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.photo} alt="" />
-                  <div>
-                    {s.name}
-                    <small>— {s.role}</small>
-                  </div>
+                <div className="fx-slide__top">
+                  <span className="fx-label">{s.kind}</span>
+                  <span className="fx-slide__eg">Example</span>
                 </div>
-                <a href="#contact" className="fx-slide__link" tabIndex={pos === 0 ? 0 : -1}>
-                  View Case Study
-                  <span className="fx-arrow fx-arrow--sm">
-                    <ArrowIcon />
-                  </span>
-                </a>
+                <h3 className="fx-slide__title">{s.title}</h3>
               </div>
+              <dl className="fx-slide__rows">
+                {s.rows.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link href={s.href} className="fx-slide__link" tabIndex={pos === 0 ? 0 : -1}>
+                {s.link}
+                <span className="fx-arrow fx-arrow--sm">
+                  <ArrowIcon />
+                </span>
+              </Link>
             </article>
           );
         })}

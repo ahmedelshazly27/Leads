@@ -152,39 +152,20 @@
   font-weight: 400;
   color: var(--text);
 }
-.fxc-logos {
-  position: relative;
-  overflow: hidden;
-  padding: 24px 0;
-}
-.fxc-logos::before,
-.fxc-logos::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  width: 80px;
-  background: linear-gradient(90deg, var(--bg), rgba(0, 0, 0, 0));
-}
-.fxc-logos::before {
-  left: 0;
-}
-.fxc-logos::after {
-  right: 0;
-  transform: scaleX(-1);
-}
-.fxc-logos__track {
+.fxc-systems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  align-items: center;
-  gap: 80px;
-  width: max-content;
-  animation: fxc-scroll 30s linear infinite;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.fxc-logos__track img {
-  height: 36px;
-  width: auto;
-  opacity: 0.72;
+.fxc-systems li {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 20px;
 }
 
 /* about: image marquee */
@@ -231,7 +212,7 @@
   }
 }
 
-/* about: numbers */
+/* about: what we build */
 .fxc-numbers {
   padding: 80px 32px;
 }
@@ -245,14 +226,19 @@
 .fxc-num:last-child {
   border-bottom: 1px solid var(--line);
 }
-.fxc-num .fx-label {
-  align-self: start;
-}
-.fxc-num__value {
-  font-size: 64px;
-  line-height: 60px;
-  letter-spacing: -2.5px;
+.fxc-num__name {
+  margin: 0;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.5px;
+  font-weight: 400;
   color: var(--text);
+}
+.fxc-num__text {
+  margin: 0;
+  max-width: 520px;
+  padding-top: 6px;
+  color: var(--muted);
 }
 
 /* about: leadership */
@@ -819,9 +805,9 @@
   .fxc-num {
     grid-template-columns: 1fr;
   }
-  .fxc-num__value {
-    font-size: 48px;
-    line-height: 48px;
+  .fxc-num__name {
+    font-size: 26px;
+    line-height: 30px;
   }
   .fxc-team__grid {
     gap: 24px 12px;
