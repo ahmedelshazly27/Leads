@@ -84,7 +84,6 @@ export const behaviourPage = {
     title: "We look for the conditions where a model fails,",
     muted: "so every update comes with evidence instead of impressions",
   },
-  conditions: ["Lighting", "Object position", "Occlusion", "Speed", "Payload", "Surface", "Camera angle", "Temperature"],
   system: {
     label: "How we test",
     title: "Repeatable scenarios for what you know, scenario search for what you don't",

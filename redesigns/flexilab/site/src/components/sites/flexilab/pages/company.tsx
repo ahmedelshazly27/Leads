@@ -20,21 +20,6 @@ export function DotLink({ href, children }: { href: string; children: ReactNode 
   );
 }
 
-/** Slow strip of plain words with faded edges. */
-export function TextMarquee({ items }: { items: string[] }) {
-  return (
-    <div className="fxc-logos">
-      <div className="fxc-logos__track">
-        {[...items, ...items].map((t, i) => (
-          <span key={i} aria-hidden={i >= items.length}>
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 const gallery = ["Gallery-hw-1.webp", "Gallery-hw-2.webp", "Gallery-hw-3.webp", "Gallery-hw-4.webp"];
 
 export function ImageMarquee() {

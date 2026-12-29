@@ -3,7 +3,7 @@ import "@/components/sites/flexilab/flexilab.css";
 import Link from "next/link";
 import { BookCallButton, SiteShell } from "@/components/sites/flexilab/chrome";
 import { ArrowIcon, CapIcon } from "@/components/sites/flexilab/icons";
-import { Capabilities, Reveal, Slider, type Slide } from "@/components/sites/flexilab/interactive";
+import { Capabilities, Reveal } from "@/components/sites/flexilab/interactive";
 
 const A = "/sites/flexilab";
 
@@ -31,67 +31,12 @@ const capabilities = [
   },
 ];
 
-// What a customer gets back. Example values, labelled as examples on the page.
-const evidence: Slide[] = [
-  {
-    kind: "Test run record",
-    title: "What was tested, on which setup, and how it ended.",
-    rows: [
-      ["Test", "Battery pack, thermal cycling"],
-      ["Configuration", "Saved with the run"],
-      ["Limits", "Checked throughout"],
-      ["Result", "Passed"],
-    ],
-    href: "/services/test-infrastructure",
-    link: "Engineering test infrastructure",
-  },
-  {
-    kind: "Model comparison",
-    title: "What changed between two versions of a model.",
-    rows: [
-      ["Compared", "Version A and version B"],
-      ["Scenarios", "Identical for both"],
-      ["Regression", "Low light, partial occlusion"],
-      ["Reproduced", "On the physical robot"],
-    ],
-    href: "/services/ai-behaviour-testing",
-    link: "AI behaviour testing",
-  },
-  {
-    kind: "Condition report",
-    title: "How a machine has moved away from its baseline.",
-    rows: [
-      ["Machine", "Drive unit"],
-      ["Vibration", "Above baseline"],
-      ["Motor current", "Within baseline"],
-      ["Next step", "Inspect bearing"],
-    ],
-    href: "/services/machine-health-monitoring",
-    link: "Machine health monitoring",
-  },
-  {
-    kind: "Saved scenario",
-    title: "Everything needed to run a failure again.",
-    rows: [
-      ["Task", "Pick and place"],
-      ["Conditions", "Lighting, position, payload"],
-      ["Model version", "Recorded"],
-      ["Robot condition", "Recorded"],
-    ],
-    href: "/services/ai-behaviour-testing",
-    link: "AI behaviour testing",
-  },
-];
-
 const segments = [
   { title: "Hardware test teams", text: "Running powertrain, battery, inverter and electronics tests on their own rigs and instruments.", img: `${A}/img/IMG-3.webp`, href: "/services/test-infrastructure" },
   { title: "Factories", text: "Deploying physical AI-enabled robots and needing confidence in day-to-day operation.", img: `${A}/img/IMG-1.png`, href: "/services/machine-health-monitoring" },
   { title: "Robot suppliers and integrators", text: "Delivering systems that need repeatable testing across models, sites and configurations.", img: `${A}/img/IMG-5.png`, href: "/services/ai-behaviour-testing" },
   { title: "Research and development labs", text: "Building and evaluating hardware and intelligent robots, with a need for controlled experiments.", img: `${A}/img/IMG-6.png`, href: "/services/test-infrastructure" },
 ];
-
-// Interfaces, equipment and tools the platform is designed to work with.
-const connects = ["Python", "CAN", "Power supplies", "Ethernet", "Oscilloscopes", "Modbus", "Climate chambers", "VISA", "Data loggers", "Serial", "Robot controllers", "GPIB"];
 
 export default function Home() {
   return (
@@ -167,20 +112,6 @@ export default function Home() {
         </Link>
       </section>
 
-      {/* what the platform connects to */}
-      <section className="fx-logos" aria-label="Designed to connect with">
-        <span className="fx-label">Designed to connect what you already use</span>
-        <div className="fx-marquee">
-          <div className="fx-marquee__track">
-            {[...connects, ...connects].map((c, i) => (
-              <span key={i} className="fx-marquee__item" aria-hidden={i >= connects.length}>
-                {c}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* the idea */}
       <section className="fx-column" id="idea">
         <Reveal className="fx-column__media">
@@ -248,18 +179,6 @@ export default function Home() {
           </article>
         ))}
       </Capabilities>
-
-      {/* what you get back */}
-      <section className="fx-testi" id="evidence">
-        <div className="fx-testi__head">
-          <span className="fx-label">What you get back</span>
-          <h2 className="fx-h2">
-            Evidence <span className="fx-mute">you can work with</span>
-          </h2>
-          <p className="fx-p">Every test leaves a record your team can check, share and run again.</p>
-        </div>
-        <Slider slides={evidence} />
-      </section>
 
       {/* who we work with */}
       <section className="fx-insights" id="who">

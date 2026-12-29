@@ -6,7 +6,7 @@ import Link from "next/link";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
 import { A, jobs, posts } from "@/components/sites/flexilab/content";
 import { Reveal } from "@/components/sites/flexilab/interactive";
-import { DotLink, ImageMarquee, OpenApplication, TextMarquee } from "@/components/sites/flexilab/pages/company";
+import { DotLink, ImageMarquee, OpenApplication } from "@/components/sites/flexilab/pages/company";
 
 export const metadata: Metadata = { title: "About | Afterwave" };
 
@@ -16,8 +16,6 @@ const verbs = [
   { label: "Limits, machine condition and test data", value: "Monitor" },
   { label: "Hardware performance and AI behaviour", value: "Validate" },
 ];
-
-const systems = ["Powertrains", "Batteries", "Inverters", "Power electronics", "Motors and drives", "Test rigs", "Robots", "Physical AI"];
 
 // Slots follow the template grid: the third card in the row is an empty frame.
 const team = [
@@ -46,10 +44,6 @@ export default function AboutPage() {
               We help engineering teams connect, automate, monitor and validate complex physical systems,{" "}
               <span className="fx-mute">from traditional hardware testing to physical AI</span>
             </p>
-          </div>
-          <div className="fxc-mission__col">
-            <span className="fx-label">What we work on</span>
-            <TextMarquee items={systems} />
           </div>
         </Reveal>
       </section>

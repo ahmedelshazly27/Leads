@@ -568,22 +568,16 @@ button:hover > .fxs-work__foot .fxs-arrow-btn {
   padding: 80px 22px;
 }
 .fxs-logobox {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   border: 1px solid var(--line);
   border-radius: 8px;
-  min-height: 242px;
 }
 .fxs-logobox__cell {
   padding: 48px;
   min-width: 0;
 }
-.fxs-logobox__cell + .fxs-logobox__cell {
-  border-left: 1px solid var(--line);
-}
 .fxs-logobox .fxs-h4 {
   margin-top: 24px;
-  max-width: 564px;
+  max-width: 860px;
 }
 
 .fxs-system-sec {
@@ -1092,10 +1086,9 @@ button.fxs-contactB__cell:hover b {
   .fxs-logobox__cell {
     padding: 32px 24px;
   }
-  .fxs-logobox__cell + .fxs-logobox__cell,
-  .fxs-system__right,
-  .fxs-system__tile + .fxs-system__tile,
-  .fxs-contactB__info {
+.fxs-system__right,
+.fxs-system__tile + .fxs-system__tile,
+.fxs-contactB__info {
     border-left: 0;
     border-top: 1px solid var(--line);
   }
@@ -1178,30 +1171,6 @@ button.fxs-contactB__cell:hover b {
   font-size: 16px;
   line-height: 24px;
   color: var(--text);
-}
-.fxs-logobox__marquee {
-  margin-top: 60px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
-}
-.fxs-logobox__track {
-  display: flex;
-  align-items: center;
-  gap: 80px;
-  width: max-content;
-  animation: fxs-chips 30s linear infinite;
-}
-.fxs-logobox__track span {
-  font-size: 20px;
-  line-height: 36px;
-  white-space: nowrap;
-  color: var(--muted);
-}
-@media (prefers-reduced-motion: reduce) {
-  .fxs-logobox__track {
-    animation: none;
-  }
 }
 
 /* B: feedback loop */

@@ -280,18 +280,6 @@ export function ServiceB({ service }: { service: Service }) {
               {c.mission.title} <span className="fx-mute">{c.mission.muted}</span>
             </h2>
           </div>
-          <div className="fxs-logobox__cell">
-            <Label>Conditions we can vary</Label>
-            <div className="fxs-logobox__marquee">
-              <div className="fxs-logobox__track">
-                {[...c.conditions, ...c.conditions].map((t, i) => (
-                  <span key={i} aria-hidden={i >= c.conditions.length}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 

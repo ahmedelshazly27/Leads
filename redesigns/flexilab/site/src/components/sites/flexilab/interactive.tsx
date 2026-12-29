@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowIcon, ArrowLeftIcon } from "./icons";
 
 function useInView<T extends Element>(threshold = 0.15) {
   const ref = useRef<T>(null);
@@ -77,64 +75,5 @@ export function Capabilities({
         {children}
       </div>
     </section>
-  );
-}
-
-export type Slide = { kind: string; title: string; rows: [string, string][]; href: string; link: string };
-
-export function Slider({ slides }: { slides: Slide[] }) {
-  const [i, setI] = useState(0);
-  const n = slides.length;
-  const go = (d: number) => setI((v) => (v + d + n) % n);
-  return (
-    <>
-      <div className="fx-slider" aria-roledescription="carousel">
-        {slides.map((s, k) => {
-          let pos = k - i;
-          if (pos > n / 2) pos -= n;
-          if (pos < -n / 2) pos += n;
-          const hidden = Math.abs(pos) > 1;
-          return (
-            <article
-              key={s.kind}
-              className="fx-slide"
-              data-pos={pos}
-              aria-hidden={pos !== 0}
-              style={{ transform: `translateX(${pos * 704}px)`, visibility: hidden ? "hidden" : "visible" }}
-            >
-              <div>
-                <div className="fx-slide__top">
-                  <span className="fx-label">{s.kind}</span>
-                  <span className="fx-slide__eg">Example</span>
-                </div>
-                <h3 className="fx-slide__title">{s.title}</h3>
-              </div>
-              <dl className="fx-slide__rows">
-                {s.rows.map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Link href={s.href} className="fx-slide__link" tabIndex={pos === 0 ? 0 : -1}>
-                {s.link}
-                <span className="fx-arrow fx-arrow--sm">
-                  <ArrowIcon />
-                </span>
-              </Link>
-            </article>
-          );
-        })}
-      </div>
-      <div className="fx-slider__nav">
-        <button type="button" aria-label="Previous" onClick={() => go(-1)}>
-          <ArrowLeftIcon />
-        </button>
-        <button type="button" aria-label="Next" onClick={() => go(1)}>
-          <ArrowIcon />
-        </button>
-      </div>
-    </>
   );
 }
