@@ -66,7 +66,7 @@ def overlay(k, f, n, info):
     if k == 'K':
         for j in range(6):
             q = P[f'obj{j}']; x, y = q[0]*W, (1-q[1])*H; z = q[2]; c = CORAL if j == 0 else CREAM
-            if z < .05 or not (-60 < x < W+60 and -60 < y < H+60) or f < 2 + j: continue
+            if z < .05 or not (-60 < x < W+60 and -60 < y < H+60) or y > H*.72 or f < 2 + j: continue
             a = (.07 if j == 0 else .06)*W*17/36/z; g = a*.35
             for sx in (-1, 1):
                 for sy in (-1, 1): d.line((x+sx*a, y+sy*(a-g), x+sx*a, y+sy*a, x+sx*(a-g), y+sy*a), fill=c, width=3)
@@ -95,6 +95,7 @@ def frame(a):
         x = np.asarray(im, np.float32)/255; x = np.clip(x*1.06 - .012, 0, 1); x = x + .22*(x*x*(3-2*x) - x); x *= VIG
         x *= (1 - .45*np.clip((.17 - yy/H)/.17, 0, 1))[..., None]
         if k in 'EHIJLKFNM': x *= (1 - .62*np.clip((yy/H - .58)/.42, 0, 1)*np.clip(1.25 - xx/W*1.5, 0, 1))[..., None]
+        if k == 'N': x *= (1 - .72*ease((f-4)/12)*np.clip((yy/H - .6)/.16, 0, 1))[..., None]
         x += np.random.default_rng(idx).normal(0, .0075, (H, W, 1)).astype(np.float32)
         if f == 0 and idx: x = x*1.25 + .03
         im = Image.fromarray((np.clip(x, 0, 1)*255).astype(np.uint8)); ov = overlay(k, f, n, info); im.paste(ov, (0, 0), ov)
