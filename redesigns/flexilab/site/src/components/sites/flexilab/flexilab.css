@@ -141,13 +141,7 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: var(--cream);
-  padding: 8px 16px 8px 8px;
-}
-.fx-btn--glass img {
-  width: 32px;
-  height: 24px;
-  object-fit: cover;
-  border-radius: 4px;
+  padding: 8px 16px;
 }
 .fx-btn--glass:hover {
   background: rgba(246, 243, 236, 0.14);
@@ -837,13 +831,23 @@
 .fx-footer__col h4 {
   margin: 0 0 16px;
 }
-.fx-footer__col a {
+.fx-footer__col a,
+.fx-footer__link {
   display: block;
   font-size: 14px;
   line-height: 24px;
   transition: color 0.2s;
 }
-.fx-footer__col a:hover {
+.fx-footer__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.fx-footer__col a:hover,
+.fx-footer__link:hover {
   color: #fff;
 }
 .fx-footer__about {

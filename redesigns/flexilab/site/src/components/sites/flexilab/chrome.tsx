@@ -47,9 +47,6 @@ export function BookCallButton({
   const open = useBooking();
   return (
     <button type="button" className={className} onClick={open}>
-      {className.includes("glass") && (
-        <img src={`${A}/img/Button-Icon.webp`} alt="" />
-      )}
       {label}
     </button>
   );
@@ -216,7 +213,7 @@ function SiteFooter() {
         </div>
         <div className="fx-footer__col">
           <h4 className="fx-label">Connect</h4>
-          <a href="https://afterwave.org">afterwave.org</a>
+          <BookCallButton className="fx-footer__link" />
         </div>
         <div className="fx-footer__about">
           <p>
@@ -267,10 +264,7 @@ export function CtaSection({
           </p>
         )}
         <div className="fx-hero__ctas" style={{ marginTop: 0 }}>
-          <a href="https://afterwave.org" className="fx-btn fx-btn--cream">
-            afterwave.org
-          </a>
-          <BookCallButton />
+          <BookCallButton className="fx-btn fx-btn--cream" />
         </div>
       </div>
     </section>

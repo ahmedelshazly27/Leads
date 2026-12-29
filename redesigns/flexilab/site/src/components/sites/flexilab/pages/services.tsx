@@ -348,11 +348,11 @@ export function ServiceB({ service }: { service: Service }) {
         <div className="fxs-contactB__box">
           <ContactForm />
           <div className="fxs-contactB__info">
-            <a href="https://afterwave.org" className="fxs-contactB__cell">
-              <LineIcon d="M3 6h18v12H3zM3 6l9 7 9-7" />
-              <b>afterwave.org</b>
-              <span className="fxs-small fx-mute">Read more about Afterwave before our call.</span>
-            </a>
+            <Link href="/about" className="fxs-contactB__cell">
+              <LineIcon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8v.01" />
+              <b>About Afterwave</b>
+              <span className="fxs-small fx-mute">Read who we are before our call.</span>
+            </Link>
             <BookCallCard className="fxs-contactB__cell">
               <LineIcon d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
               <b>Book a call</b>

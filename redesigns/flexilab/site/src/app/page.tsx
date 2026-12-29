@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import "@/components/sites/flexilab/flexilab.css";
 import Link from "next/link";
-import { BookCallButton, SiteShell } from "@/components/sites/flexilab/chrome";
+import { BookCallButton, CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
 import { ArrowIcon, CapIcon } from "@/components/sites/flexilab/icons";
 import { Capabilities, Reveal } from "@/components/sites/flexilab/interactive";
 
@@ -56,7 +56,6 @@ export default function Home() {
             <div className="fx-hero__ctas">
               <BookCallButton className="fx-btn fx-btn--cream" />
               <a href="#platform" className="fx-btn fx-btn--glass">
-                <img src={`${A}/img/Button-Icon.webp`} alt="" />
                 Learn more
               </a>
             </div>
@@ -230,27 +229,7 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="fx-cta" id="contact">
-        <video autoPlay muted loop playsInline poster={`${A}/img/CTA-poster-00001.jpg`}>
-          <source src={`${A}/video/cta.mp4`} type="video/mp4" />
-        </video>
-        <div className="fx-cta__body">
-          <h2 className="fx-h2">
-            Continuous assurance
-            <br />
-            <span className="fx-mute">throughout a machine&apos;s working life.</span>
-          </h2>
-          <p className="fx-p" style={{ maxWidth: 560 }}>
-            From the condition of its hardware to the behaviour of the intelligence controlling it.
-          </p>
-          <div className="fx-hero__ctas" style={{ marginTop: 0 }}>
-            <a href="https://afterwave.org" className="fx-btn fx-btn--cream">
-              afterwave.org
-            </a>
-            <BookCallButton />
-          </div>
-        </div>
-      </section>
+      <CtaSection />
     </SiteShell>
   );
 }
