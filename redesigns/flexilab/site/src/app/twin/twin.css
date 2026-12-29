@@ -1,0 +1,66 @@
+.tw { position: fixed; inset: 0; overflow: hidden; }
+.tw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.tw-canvas:active { cursor: grabbing; }
+.tw::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(10, 10, 11, 0.82), transparent 34%), linear-gradient(to right, rgba(10, 10, 11, 0.66), transparent 30%), linear-gradient(rgba(10, 10, 11, 0.6), transparent 16%); }
+.tw > :not(canvas) { z-index: 2; }
+.tw-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 28px 32px; pointer-events: none; }
+.tw-logo { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+.tw-note { margin: 0; font: 400 13px/20px "Geist Mono Variable", ui-monospace, monospace; color: var(--muted); }
+.tw-state { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 32px; text-align: center; color: var(--muted); pointer-events: none; }
+.tw-nav { position: absolute; left: 32px; bottom: 104px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.tw-nav button { all: unset; position: relative; box-sizing: border-box; cursor: pointer; padding: 6px 0; font-size: 28px; line-height: 34px; letter-spacing: -0.8px; color: var(--muted); transition: color 0.2s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tw-nav button:hover { color: var(--cream); }
+.tw-nav button[aria-pressed="true"] { color: var(--cream); transform: translateX(18px); }
+.tw-nav button[aria-pressed="true"]::before { content: ""; position: absolute; left: -18px; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--accent); }
+.tw :is(button, input, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.tw-panel { position: absolute; right: 32px; top: 88px; width: 380px; padding: 24px; background: rgba(12, 12, 13, 0.86); box-shadow: var(--edge); border-radius: 8px; }
+.tw-panel h1 { margin: 0 0 6px; font-size: 24px; line-height: 30px; font-weight: 400; letter-spacing: -0.6px; color: var(--cream); }
+.tw-panel p { margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 22px; }
+.tw-panel dl { margin: 0; }
+.tw-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line2); }
+.tw-row dt { color: var(--muted); font-size: 15px; }
+.tw-row dd { margin: 0; font: 400 15px/24px "Geist Mono Variable", ui-monospace, monospace; font-variant-numeric: tabular-nums; color: var(--cream); }
+.tw-row--hot dd { color: #ff7a66; }
+.tw-plot { display: block; width: 100%; height: 88px; margin-bottom: 16px; overflow: visible; }
+.tw-plot polyline, .tw-plot line { fill: none; vector-effect: non-scaling-stroke; }
+.tw-plot__accent { stroke: var(--accent); stroke-width: 2; }
+.tw-plot__cream { stroke: var(--cream); stroke-width: 1.5; }
+.tw-plot__faint { stroke: rgba(246, 243, 236, 0.32); stroke-width: 1; }
+.tw-plot__limit { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 4; }
+.tw-plot__now { stroke: var(--cream); stroke-width: 1; }
+.tw-grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-bottom: 16px; }
+.tw-grid i { aspect-ratio: 1; background: rgba(246, 243, 236, 0.06); }
+.tw-grid .is-pass { background: rgba(246, 243, 236, 0.34); }
+.tw-grid .is-fail { background: var(--accent); }
+.tw-switch { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; padding: 12px 0 0; margin-top: 4px; border-top: 1px solid var(--line2); font-size: 15px; cursor: pointer; color: var(--cream); }
+.tw-switch + .tw-switch { border-top: 0; margin-top: 0; }
+.tw-switch input { appearance: none; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: rgba(246, 243, 236, 0.18); position: relative; cursor: pointer; transition: background 0.2s; }
+.tw-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--cream); transition: transform 0.2s; }
+.tw-switch input:checked { background: var(--accent); }
+.tw-switch input:checked::after { transform: translateX(16px); }
+.tw-time { position: absolute; left: 32px; right: 32px; bottom: 32px; display: flex; align-items: center; gap: 20px; }
+.tw-time button { all: unset; box-sizing: border-box; cursor: pointer; width: 84px; text-align: center; padding: 10px 0; border-radius: 8px; background: var(--cream); color: #0a0a0b; font-size: 15px; line-height: 20px; }
+.tw-time button:disabled { opacity: 0.4; cursor: default; }
+.tw-time output { font: 400 15px/20px "Geist Mono Variable", ui-monospace, monospace; width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+.tw-time input { appearance: none; flex: 1; min-width: 0; height: 24px; margin: 0; background: linear-gradient(var(--accent), var(--accent)) 0 50% / var(--p) 2px no-repeat, linear-gradient(rgba(246, 243, 236, 0.25), rgba(246, 243, 236, 0.25)) 0 50% / 100% 2px no-repeat; cursor: pointer; }
+.tw-time input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; background: var(--cream); border-radius: 2px; }
+.tw-time input::-moz-range-thumb { width: 14px; height: 14px; border: 0; background: var(--cream); border-radius: 2px; }
+@media (min-width: 2000px) {
+  .tw-panel { width: 540px; padding: 36px; }
+  .tw-panel h1 { font-size: 32px; line-height: 40px; }
+  .tw-panel p, .tw-row dt, .tw-row dd, .tw-switch { font-size: 18px; line-height: 28px; }
+  .tw-plot { height: 130px; }
+  .tw-nav button { font-size: 36px; line-height: 44px; }
+}
+@media (max-width: 767px) {
+  .tw::before { background: linear-gradient(rgba(10, 10, 11, 0.7), transparent 14%); }
+  .tw-top { padding: 20px 16px; }
+  .tw-canvas { height: 42%; }
+  .tw-state { height: 42%; }
+  .tw-nav { left: 0; right: 0; top: 42%; bottom: auto; flex-direction: row; gap: 20px; overflow-x: auto; padding: 8px 16px; scrollbar-width: none; }
+  .tw-nav button { flex: none; font-size: 17px; line-height: 24px; letter-spacing: -0.2px; }
+  .tw-nav button[aria-pressed="true"] { transform: none; box-shadow: 0 2px 0 var(--accent); }
+  .tw-nav button[aria-pressed="true"]::before { content: none; }
+  .tw-panel { left: 0; right: 0; top: calc(42% + 56px); bottom: 76px; width: auto; padding: 14px 16px; overflow-y: auto; border-radius: 0; background: none; }
+  .tw-time { left: 16px; right: 16px; bottom: 18px; gap: 12px; }
+}
