@@ -1418,3 +1418,27 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* quiet text sections between image-heavy ones */
+.fx-break {
+  padding: 180px 32px;
+}
+.fx-break p {
+  margin: 0;
+  font-size: clamp(38px, 4.4vw, 80px);
+  line-height: 1.06;
+  letter-spacing: -0.037em;
+}
+@media (min-width: 992px) {
+  .fx-break .fx-mute {
+    display: block;
+  }
+}
+.fx-break--center {
+  text-align: center;
+}
+@media (max-width: 991px) {
+  .fx-break {
+    padding: 112px 16px;
+  }
+}
