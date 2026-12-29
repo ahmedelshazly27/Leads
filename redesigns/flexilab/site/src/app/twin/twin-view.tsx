@@ -166,7 +166,8 @@ export function TwinView() {
     let before = performance.now();
     let shown = 0;
     const tick = (now: number) => {
-      clock.current = (clock.current + Math.min(0.1, (now - before) / 1000)) % DURATION;
+      // The first frame can be stamped slightly before the effect ran, so never step backwards.
+      clock.current = (clock.current + Math.min(0.1, Math.max(0, now - before) / 1000)) % DURATION;
       before = now;
       twin.current?.setTime(clock.current);
       if (now - shown > 80) {
