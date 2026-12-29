@@ -226,12 +226,6 @@ function SiteFooter() {
           </p>
         </div>
       </div>
-      <div className="fx-footer__bottom fx-footer__bottom--giant">
-        <div className="fx-footer__legal">
-          © 2026 Afterwave. All rights reserved.
-          <a href="#top">Back to top</a>
-        </div>
-      </div>
       <div className="fx-footer__giant" aria-hidden="true">
         <AfterwaveMark size={120} />
         <span className="fx-footer__giant-word">afterwave</span>
