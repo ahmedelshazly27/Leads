@@ -9,5 +9,13 @@ import { wind } from "./wind";
 export const posts: Post[] = [recalls, wind, driving, compressor, hydraulics, robots];
 
 /** What the listing cards need, so article bodies stay out of the client bundle. */
-export const summaries: PostSummary[] = posts.map(({ slug, type, date, title, excerpt, img, alt }) => ({ slug, type, date, title, excerpt, img, alt }));
+export const summaries: PostSummary[] = posts.map(({ slug, type, date, title, excerpt, img, alt }) => ({
+  slug,
+  type,
+  date,
+  title,
+  excerpt,
+  img,
+  alt,
+}));
 export type { Block, Post, PostSummary } from "./types";

@@ -1,8 +1,9 @@
-/** Paragraph text may cite references as [1] or [1, 3]; numbers follow the order of `references`. */
+/** Text may hold inline LaTeX as $x$ and cite references as [1] or [1, 3], in the order of `references`. */
 export type Block =
   | { kind: "p"; text: string }
   | { kind: "h"; text: string }
-  | { kind: "formula"; text: string; note: string }
+  | { kind: "eq"; tex: string }
+  | { kind: "plot"; title: string; note: string; img: string; alt: string }
   | {
       kind: "bars";
       title: string;
@@ -20,11 +21,8 @@ export type Post = {
   title: string;
   /** One or two sentences for the listing cards and the page description. */
   excerpt: string;
-  abstract: string;
-  facts: { label: string; text: string }[];
   img: string;
   alt: string;
-  /** Caption of Figure 1, the cover. */
   caption: string;
   body: Block[];
   references: { text: string; href: string }[];

@@ -573,33 +573,12 @@
   }
 }
 
-/* Paper layout: study summary, citations, equations, intervals, references. */
+/* Citations, equations, intervals, references. */
 .fxi-h1--paper {
   max-width: 660px;
   font-size: 44px;
   line-height: 50px;
   letter-spacing: -1.2px;
-}
-.fxi-facts {
-  width: 100%;
-  max-width: 620px;
-  margin: 0;
-}
-.fxi-facts > div {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  line-height: 22px;
-}
-.fxi-facts dt {
-  color: var(--muted);
-}
-.fxi-facts dd {
-  margin: 0;
-  color: var(--text);
 }
 .fxi-rich > .fxi-h6:first-child {
   margin-top: 0;
@@ -614,31 +593,6 @@
 .fxi-rich .fxi-cite a {
   text-decoration: none;
   color: var(--accent);
-}
-.fxi-eq {
-  margin: 28px 0 32px;
-}
-.fxi-eq > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 0;
-  color: var(--muted);
-}
-.fxi-eq code {
-  overflow-x: auto;
-  padding-left: 24px;
-  font-family: "Geist Mono Variable", monospace;
-  font-size: 16px;
-  line-height: 26px;
-  color: var(--text);
-}
-.fxi-eq p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 24px;
-  color: var(--muted);
 }
 .fxi-bar__ci {
   position: absolute;
@@ -695,12 +649,49 @@
     line-height: 37px;
     letter-spacing: -0.8px;
   }
-  .fxi-facts > div {
-    grid-template-columns: 84px 1fr;
-  }
-  .fxi-eq code {
+}
+.fxi-standfirst {
+  margin: 0;
+  max-width: 580px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--text);
+}
+.fxi-eq {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0 28px;
+  color: var(--muted);
+}
+.fxi-eq > span:first-child {
+  min-width: 0;
+  padding: 4px 4px 4px 24px;
+  overflow: auto hidden;
+  color: var(--text);
+}
+.fxi-eq .katex-display {
+  margin: 0;
+}
+.fxi-rich .katex {
+  font-size: 1.08em;
+}
+.fxi-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 767px) {
+  .fxi-eq > span:first-child {
     padding-left: 0;
-    font-size: 13px;
-    line-height: 22px;
   }
+  .fxi-eq .katex {
+    font-size: 0.95em;
+  }
+}
+
+/* Short inline expressions stay on one line. */
+.fx p > span > .katex {
+  white-space: nowrap;
 }

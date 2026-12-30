@@ -1,3 +1,5 @@
+/* eslint-disable @next/next/no-img-element */
+import katex from "katex";
 import type { ReactNode } from "react";
 import type { Block } from "./types";
 
@@ -8,12 +10,20 @@ export const anchor = (s: string) =>
     .replace(/(^-|-$)/g, "");
 
 /** Keeps "p = 0.004" and "(1.43 to 6.64)" on one line. */
-const unbroken = (s: string) => s.replace(/\bp ([=<]) /g, "p\u00a0$1\u00a0").replace(/\([^()]* to [^()]*\d%?\)/g, (m) => (m.length < 20 ? m.replace(/ /g, "\u00a0") : m));
+const unbroken = (s: string) =>
+  s.replace(/\bp ([=<]) /g, "p\u00a0$1\u00a0").replace(/\([^()]* to [^()]*\d%?\)/g, (m) => (m.length < 20 ? m.replace(/ /g, "\u00a0") : m));
 
-/** Paragraph text with [n] citations linked to the reference list. */
-function Cited({ text }: { text: string }) {
-  return unbroken(text).split(/(\[\d+(?:, \d+)*\])/).map((part, i) =>
-    i % 2 ? (
+function Tex({ tex, display }: { tex: string; display?: boolean }) {
+  // The source is our own article text, never user input.
+  return <span dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { displayMode: display }) }} />;
+}
+
+/** Text with inline $maths$ and [n] citations linked to the reference list. */
+export function Rich({ text }: { text: string }) {
+  return text.split(/(\$[^$]+\$|\[\d+(?:, \d+)*\])/).map((part, i) => {
+    if (i % 2 === 0) return unbroken(part);
+    if (part.startsWith("$")) return <Tex tex={part.slice(1, -1)} key={i} />;
+    return (
       <span className="fxi-cite" key={i}>
         [
         {part
@@ -29,10 +39,8 @@ function Cited({ text }: { text: string }) {
           ))}
         ]
       </span>
-    ) : (
-      part
-    ),
-  );
+    );
+  });
 }
 
 function Figure({ name, title, note, children }: { name: string; title: string; note?: string; children: ReactNode }) {
@@ -42,7 +50,11 @@ function Figure({ name, title, note, children }: { name: string; title: string; 
         <b>
           {name}. {title}
         </b>
-        {note && <span>{note}</span>}
+        {note && (
+          <span>
+            <Rich text={note} />
+          </span>
+        )}
       </figcaption>
       {children}
     </figure>
@@ -79,7 +91,7 @@ function DataTable({ head, rows }: { head: string[]; rows: string[][] }) {
           <tr>
             {head.map((h, i) => (
               <th key={i} scope="col">
-                {h}
+                <Rich text={h} />
               </th>
             ))}
           </tr>
@@ -87,7 +99,17 @@ function DataTable({ head, rows }: { head: string[]; rows: string[][] }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r[0]}>
-              {r.map((c, i) => (i ? <td key={i}>{unbroken(c)}</td> : <th key={i} scope="row">{c}</th>))}
+              {r.map((c, i) =>
+                i ? (
+                  <td key={i}>
+                    <Rich text={c} />
+                  </td>
+                ) : (
+                  <th key={i} scope="row">
+                    <Rich text={c} />
+                  </th>
+                ),
+              )}
             </tr>
           ))}
         </tbody>
@@ -96,36 +118,38 @@ function DataTable({ head, rows }: { head: string[]; rows: string[][] }) {
   );
 }
 
-/** One block of an article. `n` is its number among blocks of the same kind. */
+/** One block of an article. `n` is its number among equations, tables or figures. */
 export function ArticleBlock({ block, n }: { block: Block; n: number }) {
   switch (block.kind) {
     case "p":
       return (
         <p>
-          <Cited text={block.text} />
+          <Rich text={block.text} />
         </p>
       );
     case "h":
       return (
         <h2 className="fxi-h6" id={anchor(block.text)}>
-          {n}. {block.text}
+          {block.text}
         </h2>
       );
-    case "formula":
+    case "eq":
       return (
         <div className="fxi-eq">
-          <div>
-            <code>{block.text}</code>
-            <span>({n})</span>
-          </div>
-          <p>{block.note}</p>
+          <Tex tex={block.tex} display />
+          <span>({n})</span>
         </div>
       );
     case "bars":
-      // Figure 1 is the cover, so charts in the text start at 2.
       return (
-        <Figure name={`Figure ${n + 1}`} title={block.title} note={block.note}>
+        <Figure name={`Figure ${n}`} title={block.title} note={block.note}>
           <Bars block={block} />
+        </Figure>
+      );
+    case "plot":
+      return (
+        <Figure name={`Figure ${n}`} title={block.title} note={block.note}>
+          <img src={block.img} alt={block.alt} loading="lazy" />
         </Figure>
       );
     case "table":
