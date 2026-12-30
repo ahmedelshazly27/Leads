@@ -18,8 +18,8 @@ export default function InsightsPage() {
           <div className="fxi-headline">
             <h1 className="fx-h1 fxi-h1">Insights</h1>
             <p className="fxi-body">
-              Questions about testing machines, worked through with real data and published research. Every article comes with code you
-              can run yourself.
+              We take public records and datasets from industry, run the numbers again, and write down what they do and do not show. Every
+              article comes with its sources and code.
             </p>
           </div>
           <Link href={`/insights/${featured.slug}`} className="fxi-large">

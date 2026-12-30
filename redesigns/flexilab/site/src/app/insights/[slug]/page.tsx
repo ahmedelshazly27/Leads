@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
 import { posts, summaries } from "@/components/sites/flexilab/insights";
 import { anchor, ArticleBlock } from "@/components/sites/flexilab/insights/article";
-import { RunsCalculator } from "@/components/sites/flexilab/insights/calculator";
 import { PostCard, PostMeta } from "@/components/sites/flexilab/pages/insights";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -50,7 +49,7 @@ export default async function ArticlePage({ params }: Props) {
           <div className="fxi-article__body">
             <div className="fxi-rich">
               {post.body.map((b, i) => (
-                <ArticleBlock key={i} block={b} calculator={<RunsCalculator />} />
+                <ArticleBlock key={i} block={b} />
               ))}
               <h2 className="fxi-h6" id={anchor("Sources and code")}>
                 Sources and code
@@ -65,11 +64,11 @@ export default async function ArticlePage({ params }: Props) {
                 ))}
               </ul>
               <p>
-                The numbers marked as ours come from Python scripts you can{" "}
-                <a href="/sites/flexilab/research/afterwave-experiments.zip" download>
-                  download and run
+                Our numbers come from Python scripts that run on the public data above. You can{" "}
+                <a href="/sites/flexilab/research/afterwave-insights-code.zip" download>
+                  download them
                 </a>
-                . This article uses {post.code.join(", ").replace(/, ([^,]*)$/, " and $1")}.
+                . This article uses {post.code.join(" and ")}.
               </p>
             </div>
             <nav className="fxi-toc" aria-label="Contents">

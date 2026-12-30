@@ -9,7 +9,7 @@ export type Note = { label: string; text: string };
 export const healthPage = {
   heroCase: {
     title: "From vibration to verdict: monitoring machine health",
-    href: "/insights/from-vibration-to-verdict",
+    href: "/insights/three-switches-that-never-moved",
   },
   note: {
     label: "Example",

@@ -37,11 +37,11 @@ export function PostCard({ post }: { post: PostSummary }) {
 
 const TABS = [
   { label: "All", type: null },
-  { label: "Experiments", type: "Experiment" },
-  { label: "Methods", type: "Method" },
+  { label: "Benchmarks", type: "Benchmark" },
+  { label: "Analyses", type: "Analysis" },
 ] as const;
 
-/** Tabbed listing: All / Experiments / Methods (template "tabs-cms"). */
+/** Tabbed listing: All / Benchmarks / Analyses (template "tabs-cms"). */
 export function InsightsListing({ posts }: { posts: PostSummary[] }) {
   const [tab, setTab] = useState(0);
   const type = TABS[tab].type;

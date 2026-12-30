@@ -1,0 +1,50 @@
+import type { Post } from "./types";
+
+export const wind: Post = {
+  slug: "one-alarm-three-wind-farms",
+  type: "Benchmark",
+  date: "December 30, 2026",
+  title: "One alarm, three wind farms",
+  excerpt:
+    "We ran the same fault detector, with the same alarm rule, on 95 recordings from three wind farms. At two of them it stayed silent through most faults, and at the third it caught 16 of 27 and also went off in 12 of 31 healthy periods.",
+  img: "/sites/flexilab/img/insights/wind.webp",
+  alt: "One dot for each of 95 recordings at three wind farms, split into faults and healthy periods, with alarms highlighted",
+  caption: "One dot for each recording. Coral means the detector raised an alarm.",
+  body: [
+    { kind: "p", text: "Wind turbines report hundreds of measurements every ten minutes, and most operators would like software to read them and say which machine needs attention. Testing such software is hard, because fault records are usually confidential. In 2024 a German research team released [CARE to Compare](https://arxiv.org/abs/2404.10320), with 95 recordings from 36 turbines at three wind farms, one in Portugal and two offshore in Germany. In 44 of them something went wrong, and the other 51 are ordinary running." },
+    { kind: "p", text: "The authors score detectors with a single number for the whole collection, which makes it easy to rank them. We wanted to know something an operator would ask first, which is whether a detector that works at one farm will behave the same way at the next." },
+    { kind: "h", text: "One rule for every turbine" },
+    { kind: "p", text: "Each recording comes with a year of history from the same turbine. We used a standard method, principal component analysis, to learn how the measurements normally move together during that year, and then tracked how badly later hours fit the pattern. Hours in service or downtime were left out, as the authors recommend." },
+    { kind: "p", text: "The alarm rule is the same everywhere. It fires when the average misfit over 24 hours rises above a level that the turbine itself exceeded in only one hour out of a thousand during its year of history. The level adapts to each machine, so on paper the rule means the same thing at every farm." },
+    {
+      kind: "table",
+      title: "Recordings in which the alarm went off",
+      head: ["Wind farm", "Measurements", "Faults", "Healthy periods"],
+      rows: [
+        ["A, onshore", "86", "2 of 11", "0 of 11"],
+        ["B, offshore", "257", "1 of 6", "0 of 9"],
+        ["C, offshore", "957", "16 of 27", "12 of 31"],
+        ["All three", "", "19 of 44", "12 of 51"],
+      ],
+    },
+    { kind: "h", text: "Quiet at two, noisy at the third" },
+    { kind: "p", text: "In practice the rule means different things. At farms A and B it never disturbed anyone and missed 14 of 17 faults. At farm C it found more than half of the faults and also fired in more than a third of the healthy periods, and a crew there would soon stop driving out. Both differences between farm C and the other two are larger than chance would easily produce, even with samples this small." },
+    { kind: "p", text: "The false alarms at farm C show that a second year is often unlike the first. A level that was crossed once in a thousand hours of history can be crossed again and again once a sensor is replaced or a setting is changed, and the detector has no way to tell such a change from a fault. We cannot see which of these happened, since the data is anonymous, but someone at the farm could." },
+    { kind: "p", text: "Pooling the three farms hides all of this. The combined line reads 43% of faults found and 24% false alarms, which describes none of the farms, and a gap of that size sits right at the edge of what luck could give." },
+    { kind: "h", text: "The two it did catch" },
+    { kind: "p", text: "Farm A has the clearest fault records, and there the pattern is plain. The detector caught both generator bearing failures, one of them by the widest margin in the whole collection, and missed all six hydraulic faults, both gearbox failures and the transformer. A bearing that wears out warms up over weeks, and this kind of data is full of temperatures. A hydraulic fault may leave no trace in ten-minute averages at all." },
+    { kind: "p", text: "Two of those hydraulic faults were lost for a duller reason. The fault log at farm A gives only a start time, so the authors marked the 14 days before each fault as downtime to keep them out of the training year. In two recordings this covers the entire period before the fault, and a detector that skips downtime, as advised, has nothing left to look at." },
+    { kind: "h", text: "A clue in the event table" },
+    { kind: "p", text: "While checking the data we also found that the length of each marked event gives a good deal away. Healthy periods tend to last 9 to 14 days, while faults run shorter or much longer. A small decision tree that knows only the farm and the length of the event labels 83 of the 95 recordings correctly. The authors were alert to this and added padding so that file length would not reveal the answer, but the event table still does, so it should be kept away from any model that is being scored." },
+    { kind: "h", text: "Where we might be wrong" },
+    { kind: "p", text: "Ours is a plain detector with one fixed setting, chosen before we saw the results, and the authors' neural network probably does better. We counted an alarm at any time during the event as a success, without asking whether it came early enough to help. Farms A and B have 17 faults between them, so their hit rates could be anywhere from a few percent to about half." },
+    { kind: "p", text: "Farm C also differs in more than one way. It has more sensors, other faults and other record keeping, and with three farms there is no way to say which of these made the detector noisy." },
+    { kind: "h", text: "Before the second site" },
+    { kind: "p", text: "It is common to prove a monitoring system at one site and then roll it out. What we take from this is a modest habit: run the detector silently on healthy machines at the new site first, and count how often it would have called someone. That number needs no faults at all, so it can be had within weeks, and at farm C it would have changed the plan." },
+  ],
+  sources: [
+    { label: "CARE to Compare dataset, Zenodo (CC BY-SA 4.0)", href: "https://zenodo.org/records/14006163" },
+    { label: "Gück et al., CARE to Compare: a real-world dataset for anomaly detection in wind turbine data (2024)", href: "https://arxiv.org/abs/2404.10320" },
+  ],
+  code: ["wind.py"],
+};

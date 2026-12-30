@@ -1,0 +1,61 @@
+import type { Post } from "./types";
+
+export const hydraulics: Post = {
+  slug: "the-row-number-test",
+  type: "Benchmark",
+  date: "December 30, 2026",
+  title: "The row number test",
+  excerpt:
+    "On a well-known hydraulic test rig, a model names the condition of the accumulator correctly 99.9% of the time. Give a program nothing but the position of each row in the file and it scores 99.5%, which says a lot about how the test was run.",
+  img: "/sites/flexilab/img/insights/hydraulics.webp",
+  alt: "Four horizontal bands showing the condition of cooler, valve, pump and accumulator across 2,205 test cycles in the order they were run",
+  caption: "The test campaign in the order it was run. Each band is one component, and brighter means more worn.",
+  body: [
+    { kind: "p", text: "Engineers at the ZeMA institute in Saarbrücken built a hydraulic rig on purpose to wear it out in a controlled way. They set the condition of four components, a cooler, a valve, a pump and an accumulator, ran the same one-minute load cycle 2,205 times, and [published every sensor reading](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems). It is a careful piece of work, and it is now a standard exam for software that diagnoses machines." },
+    { kind: "p", text: "Models do well on the exam. A plain set of decision trees, fed the average and spread of each sensor in twelve parts of the cycle, names the accumulator's condition correctly in 99.9% of cycles when the cycles are shuffled and one in ten is held back. We then gave another program only the row number and asked it to copy the answer from the nearest row it had seen." },
+    {
+      kind: "bars",
+      title: "Naming the right condition from the row number alone",
+      note: "No sensor data. Ten random folds, answer copied from the nearest known row.",
+      unit: "%",
+      max: 100,
+      rows: [
+        { label: "Cooler", value: 99.9, accent: true },
+        { label: "Accumulator", value: 99.5, accent: true },
+        { label: "Pump", value: 98.5, accent: true },
+        { label: "Valve", value: 93.5, accent: true },
+      ],
+    },
+    { kind: "h", text: "Why the calendar knows" },
+    { kind: "p", text: "Changing an accumulator's pressure takes work, so the team did it rarely. Across 2,205 cycles the accumulator setting changed 11 times and the cooler setting twice. When cycles are shuffled, nearly every cycle in the exam has a neighbour from the same hour in the training set, with the same oil temperature and the same setting, and recognising the hour is enough to pass." },
+    { kind: "p", text: "The row number cannot prove that a sensor model cheats in this way. It proves that the exam would not notice. To find out, we held back data in larger pieces, first in whole blocks where no setting changed, and then in thirds, one for each cooler setting." },
+    {
+      kind: "table",
+      title: "Accuracy with three ways of holding data back",
+      head: ["Component and model", "Shuffled cycles", "Whole blocks", "Unseen cooler setting"],
+      rows: [
+        ["Valve, linear", "100%", "100%", "91.7%"],
+        ["Valve, trees", "100%", "98.4%", "88.7 to 89.9%"],
+        ["Pump, linear", "99.9%", "99.9%", "91.0%"],
+        ["Pump, trees", "99.9%", "99.8%", "85.0 to 88.2%"],
+        ["Accumulator, linear", "97.5%", "93.7%", "52.9%"],
+        ["Accumulator, trees", "99.9%", "87.1%", "40.7 to 46.3%"],
+      ],
+    },
+    { kind: "p", text: "The valve and the pump come through well. Their settings changed 144 and 36 times, the block split barely hurts them, and the models have clearly learned something about valves and pumps. The accumulator falls to between 41% and 53%, and always answering with the commonest condition already gives 37%." },
+    { kind: "p", text: "The ZeMA and Saarland group has shown this drop themselves. [Goodarzi, Schütze and Schneider](https://jsss.copernicus.org/articles/14/119/2025/) held out cooler settings on the same rig and reported 85% for the accumulator with their best method, well above ours, along with a gap of about 60 points between the best and worst. They explain it as a change in operating conditions. We think the order of the campaign deserves a share of the blame, and the trouble is that this dataset cannot separate the two." },
+    { kind: "h", text: "The order is part of the test" },
+    { kind: "p", text: "Within each cooler setting, every accumulator pressure was visited exactly once. Its effect on the sensors is therefore tied to whatever else was different in that stretch, such as the oil warming up, and no choice of model or split can untie them afterwards. Agricultural researchers met this problem a century ago when one end of a field was more fertile than the other, and their answer was to visit each treatment several times in random order." },
+    { kind: "p", text: "On a rig this costs real money, because each visit means a changeover. A compromise is to randomise what is cheap to change and to return to the expensive settings at least once. Even a single second visit would have made it possible to ask whether the accumulator on a different day still looks like the same accumulator." },
+    { kind: "h", text: "Where we might be wrong" },
+    { kind: "p", text: "Holding out a cooler setting asks the model to work at a temperature it has never met, which is harsher than many real uses. Our models are ordinary and were not tuned, and the published 85% shows that better features help. We also have only three thirds, so the last column of the table is three exams and should be read loosely." },
+    { kind: "h", text: "A test that takes a minute" },
+    { kind: "p", text: "The row number test needs no knowledge of the machine and runs on any table that is still in the order it was recorded. When the row number does as well as the sensors, the score belongs partly to the calendar. It would be interesting to know how many published accuracies on other machines would survive it, and we have not checked." },
+  ],
+  sources: [
+    { label: "Condition monitoring of hydraulic systems, UCI Machine Learning Repository", href: "https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems" },
+    { label: "Goodarzi, Schütze and Schneider, Domain shifts in industrial condition monitoring (2025)", href: "https://jsss.copernicus.org/articles/14/119/2025/" },
+    { label: "Kapoor and Narayanan, Leakage and the reproducibility crisis in machine-learning-based science (2023)", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856/" },
+  ],
+  code: ["hydraulics.py"],
+};
