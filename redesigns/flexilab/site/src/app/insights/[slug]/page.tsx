@@ -25,7 +25,11 @@ export default async function ArticlePage({ params }: Props) {
   const index = posts.findIndex((p) => p.slug === slug);
   if (index < 0) notFound();
   const post = posts[index];
-  const headings = [...post.body.flatMap((b) => (b.kind === "h" ? [b.text] : [])), "Sources and code"];
+  const headings = post.body.flatMap((b) => (b.kind === "h" ? [b.text] : []));
+  const toc = ["Abstract", ...headings.map((h, i) => `${i + 1}. ${h}`), "Data and code availability", "References"];
+  const ids = ["Abstract", ...headings, "Data and code availability", "References"].map(anchor);
+  // Sections, tables, charts and equations are each numbered in order of appearance.
+  const numbers = post.body.map((b, i) => post.body.slice(0, i + 1).filter((x) => x.kind === b.kind).length);
   const more = [1, 2].map((n) => summaries[(index + n) % summaries.length]);
 
   return (
@@ -36,44 +40,60 @@ export default async function ArticlePage({ params }: Props) {
             <div className="fxi-article__left">
               <div className="fxi-article__top">
                 <PostMeta post={post} />
-                <h1 className="fx-h1 fxi-h1">{post.title}</h1>
+                <h1 className="fx-h1 fxi-h1 fxi-h1--paper">{post.title}</h1>
               </div>
-              <p className="fxi-standfirst">{post.excerpt}</p>
+              <dl className="fxi-facts">
+                {post.facts.map((f) => (
+                  <div key={f.label}>
+                    <dt>{f.label}</dt>
+                    <dd>{f.text}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
             <figure className="fxi-article__thumb">
               <img src={post.img} alt={post.alt} />
-              <figcaption>{post.caption}</figcaption>
+              <figcaption>
+                <b>Figure 1.</b> {post.caption}
+              </figcaption>
             </figure>
           </div>
           <div className="fxi-divider fxi-divider--top" />
           <div className="fxi-article__body">
             <div className="fxi-rich">
-              {post.body.map((b, i) => (
-                <ArticleBlock key={i} block={b} />
-              ))}
-              <h2 className="fxi-h6" id={anchor("Sources and code")}>
-                Sources and code
+              <h2 className="fxi-h6" id="abstract">
+                Abstract
               </h2>
-              <ul className="fxi-sources">
-                {post.sources.map((s) => (
-                  <li key={s.href}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer">
-                      {s.label}
+              <p>{post.abstract}</p>
+              {post.body.map((b, i) => (
+                <ArticleBlock key={i} block={b} n={numbers[i]} />
+              ))}
+              <h2 className="fxi-h6" id={anchor("Data and code availability")}>
+                Data and code availability
+              </h2>
+              <p>
+                All data are public and are listed in the references. The{" "}
+                <a href="/sites/flexilab/research/afterwave-insights-code.zip" download>
+                  analysis code
+                </a>{" "}
+                reproduces the reported values ({post.code.join(", ")}). This work has not been peer reviewed.
+              </p>
+              <h2 className="fxi-h6" id="references">
+                References
+              </h2>
+              <ol className="fxi-refs">
+                {post.references.map((r, i) => (
+                  <li key={r.href} id={`ref-${i + 1}`}>
+                    <a href={r.href} target="_blank" rel="noopener noreferrer">
+                      {r.text}
                     </a>
                   </li>
                 ))}
-              </ul>
-              <p>
-                Our numbers come from Python scripts that run on the public data above. You can{" "}
-                <a href="/sites/flexilab/research/afterwave-insights-code.zip" download>
-                  download them
-                </a>
-                . This article uses {post.code.join(" and ")}.
-              </p>
+              </ol>
             </div>
             <nav className="fxi-toc" aria-label="Contents">
-              {headings.map((h) => (
-                <a key={h} href={`#${anchor(h)}`} className="fxi-toc__link">
+              {toc.map((h, i) => (
+                <a key={h} href={`#${ids[i]}`} className="fxi-toc__link">
                   {h}
                 </a>
               ))}

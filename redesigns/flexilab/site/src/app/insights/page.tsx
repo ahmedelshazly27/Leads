@@ -18,8 +18,8 @@ export default function InsightsPage() {
           <div className="fxi-headline">
             <h1 className="fx-h1 fxi-h1">Insights</h1>
             <p className="fxi-body">
-              We take public records and datasets from industry, run the numbers again, and write down what they do and do not show. Every
-              article comes with its sources and code.
+              Quantitative studies of reliability, monitoring and evaluation in industrial and autonomous systems. Each study uses public data
+              and is published with its methods, limitations and analysis code.
             </p>
           </div>
           <Link href={`/insights/${featured.slug}`} className="fxi-large">

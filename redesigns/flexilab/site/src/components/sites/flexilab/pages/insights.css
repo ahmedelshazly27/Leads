@@ -333,13 +333,6 @@
 }
 
 /* article content */
-.fxi-standfirst {
-  margin: 0;
-  max-width: 560px;
-  font-size: 20px;
-  line-height: 28px;
-  color: var(--text);
-}
 .fxi-article__thumb img {
   flex: 1;
   min-height: 0;
@@ -451,20 +444,6 @@
   border-top: 0;
   color: var(--muted);
 }
-.fxi-sources {
-  margin: 0 0 24px;
-  padding: 0;
-  list-style: none;
-  font-size: 15px;
-  line-height: 24px;
-}
-.fxi-sources li {
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.fxi-sources a {
-  text-decoration: none;
-}
 
 /* responsive (template breakpoints 991 / 767 / 479) */
 @media (max-width: 991px) {
@@ -561,10 +540,6 @@
   }
 }
 @media (max-width: 767px) {
-  .fxi-standfirst {
-    font-size: 17px;
-    line-height: 25px;
-  }
   .fxi-rich > p {
     font-size: 17px;
     line-height: 28px;
@@ -590,10 +565,142 @@
 }
 @media (max-width: 767px) {
   .fxi-table table {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 18px;
   }
   .fxi-table :is(th, td) {
     padding-right: 10px;
+  }
+}
+
+/* Paper layout: study summary, citations, equations, intervals, references. */
+.fxi-h1--paper {
+  max-width: 660px;
+  font-size: 44px;
+  line-height: 50px;
+  letter-spacing: -1.2px;
+}
+.fxi-facts {
+  width: 100%;
+  max-width: 620px;
+  margin: 0;
+}
+.fxi-facts > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 22px;
+}
+.fxi-facts dt {
+  color: var(--muted);
+}
+.fxi-facts dd {
+  margin: 0;
+  color: var(--text);
+}
+.fxi-rich > .fxi-h6:first-child {
+  margin-top: 0;
+}
+.fxi-article__thumb figcaption b {
+  font-weight: 500;
+  color: var(--text);
+}
+.fxi-cite {
+  white-space: nowrap;
+}
+.fxi-rich .fxi-cite a {
+  text-decoration: none;
+  color: var(--accent);
+}
+.fxi-eq {
+  margin: 28px 0 32px;
+}
+.fxi-eq > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  color: var(--muted);
+}
+.fxi-eq code {
+  overflow-x: auto;
+  padding-left: 24px;
+  font-family: "Geist Mono Variable", monospace;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--text);
+}
+.fxi-eq p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--muted);
+}
+.fxi-bar__ci {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--text);
+}
+.fxi-bar__ci::before,
+.fxi-bar__ci::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 10px;
+  background: var(--text);
+}
+.fxi-bar__ci::before {
+  left: 0;
+}
+.fxi-bar__ci::after {
+  right: 0;
+}
+.fxi-refs {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  counter-reset: ref;
+  font-size: 15px;
+  line-height: 24px;
+}
+.fxi-refs li {
+  counter-increment: ref;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 120px;
+}
+.fxi-refs li::before {
+  content: "[" counter(ref) "]";
+  color: var(--muted);
+}
+.fxi-refs li:target {
+  background: var(--card);
+}
+.fxi-rich .fxi-refs a {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .fxi-h1--paper {
+    font-size: 32px;
+    line-height: 37px;
+    letter-spacing: -0.8px;
+  }
+  .fxi-facts > div {
+    grid-template-columns: 84px 1fr;
+  }
+  .fxi-eq code {
+    padding-left: 0;
+    font-size: 13px;
+    line-height: 22px;
   }
 }

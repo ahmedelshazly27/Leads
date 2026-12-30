@@ -127,7 +127,7 @@ export default function AboutPage() {
           <Reveal className="fxc-head">
             <span className="fx-label">Insights</span>
             <h2 className="fx-h2">
-              Industry data, <span className="fx-mute">worked through again</span>
+              Studies on <span className="fx-mute">public industrial data</span>
             </h2>
           </Reveal>
           <DotLink href="/insights">View all insights</DotLink>
