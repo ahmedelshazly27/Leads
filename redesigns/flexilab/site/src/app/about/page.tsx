@@ -127,7 +127,7 @@ export default function AboutPage() {
           <Reveal className="fxc-head">
             <span className="fx-label">Insights</span>
             <h2 className="fx-h2">
-              Notes on testing, <span className="fx-mute">data and intelligent hardware</span>
+              Experiments and methods, <span className="fx-mute">with data and code</span>
             </h2>
           </Reveal>
           <DotLink href="/insights">View all insights</DotLink>
@@ -140,7 +140,6 @@ export default function AboutPage() {
               </div>
               <div className="fxc-post__meta">
                 <span className="fx-label">{p.type}</span>
-                <span className="fx-label fx-mute">·</span>
                 <span className="fx-label">{p.date}</span>
               </div>
               <h3>{p.title}</h3>
