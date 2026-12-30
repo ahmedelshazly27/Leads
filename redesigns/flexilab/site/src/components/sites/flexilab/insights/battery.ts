@@ -1,0 +1,57 @@
+import type { Post } from "./types";
+
+export const battery: Post = {
+  slug: "cell-the-pack-hides",
+  type: "Experiment",
+  date: "December 30, 2026",
+  title: "The cell the pack hides",
+  excerpt:
+    "Cells wired in parallel share one voltage, so a weak one disappears into the group. We used measurements of 598 real cells to work out how accurate a group reading must be before it can show that one cell has gone bad.",
+  img: "/sites/flexilab/img/insights/battery.webp",
+  alt: "Resistance of 598 battery cells as vertical lines around the median, with ten outliers highlighted",
+  caption: "Resistance of 598 cells from one batch, as distance from the median. Ten of them stand out.",
+  body: [
+    { kind: "p", text: "In 2021 General Motors recalled every Chevrolet Bolt it had built. One of the [recall reports](https://static.nhtsa.gov/odi/rcl/2021/RCLRPT-21V560-6162.PDF) traced the problem to \"the simultaneous presence of two rare manufacturing defects in the same battery cell\". GM put the charges at 2 billion dollars. The filing estimated that 1% of the cars had the defect, and nobody could say with confidence which ones." },
+    { kind: "p", text: "Part of the difficulty is how packs are wired. Cells in parallel are joined at both ends, so the pack electronics see one voltage for the whole group and no current for any single cell. We wanted to know how much of a weak cell survives in that one reading." },
+    { kind: "h", text: "598 cells from one batch" },
+    { kind: "p", text: "A public dataset lists the internal resistance of 598 Molicel P45B cells from a single production batch. We calculated a spread of 0.72% around an average of 6.44 milliohms, and the highest cell is only 5.3% above the lowest. These are good cells, and the spread between them does little harm. When we drew random groups of ten, the hardest-working cell carried a median of 1.0% more current than the average." },
+    { kind: "p", text: "Then we spoiled one cell. We drew groups of n cells from the measured values, raised the resistance of one of them k times, and compared the group with healthy groups. The change in the group reading follows directly from Ohm's law." },
+    {
+      kind: "formula",
+      text: "ΔR / R = (1 − 1/k) / (n − 1 + 1/k)",
+      note: "For a cell with double the resistance, the group reading rises 33% in a pair, 6.7% in a group of eight and 1.1% in a group of 46.",
+    },
+    {
+      kind: "lines",
+      title: "Chance of catching one cell with double the resistance",
+      note: "Limit set to give one false alarm in 1,000 healthy groups. The three lines are the error of a single group reading.",
+      x: "Cells in parallel",
+      y: "Caught",
+      unit: "%",
+      yMax: 100,
+      lines: [
+        { name: "0.1% error", points: [[2, 100], [8, 100], [16, 100], [24, 100], [32, 100], [46, 100], [60, 99.9], [80, 97]] },
+        { name: "0.5% error", accent: true, points: [[2, 100], [8, 100], [12, 100], [16, 99.8], [24, 84], [32, 49.7], [46, 17.4], [60, 6.5], [80, 3.3]] },
+        { name: "1% error", points: [[2, 100], [8, 99.9], [12, 86.6], [16, 54.1], [24, 15], [32, 7.2], [46, 2.5], [60, 1.5], [80, 0.9]] },
+      ],
+    },
+    { kind: "p", text: "Natural spread between cells turned out to be a small part of the problem, because it averages out across the group. The error of the reading decides almost everything. In a group of 46, a reading good to 0.1% catches the doubled cell every time, and one good to 0.5% catches it 17% of the time. Even a cell that has come loose completely is missed about one time in nine at that error." },
+    { kind: "h", text: "Buying back the signal" },
+    { kind: "p", text: "That turns the question into one about measurement. We would not expect a pack in use to give a resistance reading good to 0.1%, since contact resistance and temperature differences between groups get in the way. A test bench can come closer, by letting the pack settle at one temperature and applying the same pulse to every group. Testing before the cells are joined is easier still, because the full change is visible while a cell stands alone." },
+    { kind: "p", text: "It is also a reason to compare a group with its own past before comparing it with a fixed limit. Whatever is particular to that group, such as its connections and its place in the pack, is in both readings and mostly drops out, so what remains is closer to the change itself." },
+    { kind: "h", text: "Where we might be wrong" },
+    { kind: "p", text: "Resistance only shows some defects. [Attia and colleagues](https://arxiv.org/abs/2403.01065) write that \"latent defects have no electrochemical signature\" until they become active, so a perfect resistance measurement could still pass a cell with a defect like the one in the Bolt. The authors work at a company that sells X-ray inspection for cells, which gives them a reason to say so, and it may still be true. Our measurements were also taken at one kilohertz on fresh cells, and aged cells under heavy load will behave differently." },
+    { kind: "p", text: "False alarms are the other limit. A [2023 study](https://www.nature.com/articles/s41467-023-41226-5) of electric vehicles estimates that between 0.038% and 0.075% develop a battery fault. Take 0.05% as an example: among 100,000 cars that is 50 real faults, and a detector that wrongly flags 1% of healthy cars would add about 1,000 more to the list. Whatever raises the first flag, a second and different measurement has to confirm it." },
+    { kind: "h", text: "Six cars" },
+    { kind: "p", text: "There is an encouraging counterexample. In 2026 [Hyundai recalled six IONIQ 5 cars](https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V432-6535.pdf) after searching production records for misaligned electrodes, using traceability data from its own records and the supplier's. The two recalls involve different defects and different years, so they can't be compared directly. Still, one company recalled every car it had built and the other could name six, and we keep wondering how much of that difference was decided on the day someone chose what to write down." },
+  ],
+  sources: [
+    { label: "P45B Cell Internal Resistance Mapping, Zenodo (2025), CC BY 4.0", href: "https://zenodo.org/records/17242656" },
+    { label: "General Motors, recall report 21V-560, NHTSA (2021)", href: "https://static.nhtsa.gov/odi/rcl/2021/RCLRPT-21V560-6162.PDF" },
+    { label: "General Motors on recall costs (October 2021)", href: "https://news.gm.com/home.detail.html/Pages/news/us/en/2021/oct/1012-boltev.html" },
+    { label: "Hyundai, recall report 26V-432, NHTSA (2026)", href: "https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V432-6535.pdf" },
+    { label: "Attia, Moch and Herring on battery quality at production scale (2024)", href: "https://arxiv.org/abs/2403.01065" },
+    { label: "Dynamical autoencoder study of electric vehicle battery faults, Nature Communications (2023)", href: "https://www.nature.com/articles/s41467-023-41226-5" },
+  ],
+  code: ["battery.py"],
+};

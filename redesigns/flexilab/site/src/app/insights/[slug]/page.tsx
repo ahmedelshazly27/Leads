@@ -4,8 +4,10 @@ import "@/components/sites/flexilab/pages/insights.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
-import { A, posts } from "@/components/sites/flexilab/content";
-import { Author, PostCard, PostMeta } from "@/components/sites/flexilab/pages/insights";
+import { posts, summaries } from "@/components/sites/flexilab/insights";
+import { anchor, ArticleBlock } from "@/components/sites/flexilab/insights/article";
+import { RunsCalculator } from "@/components/sites/flexilab/insights/calculator";
+import { PostCard, PostMeta } from "@/components/sites/flexilab/pages/insights";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,30 +18,20 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = posts.find((p) => p.slug === slug);
-  return { title: post ? post.title : "Not found | Afterwave", description: post?.excerpt };
+  return { title: post ? `${post.title} | Afterwave` : "Not found | Afterwave", description: post?.excerpt };
 }
-
-// Body images sit after the first and second headed sections, as in the template article.
-const BODY_IMAGES = [`${A}/img/Article-Body-Image.png`, `${A}/img/Article-Body-Image-1.png`];
-
-const anchor = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
   const index = posts.findIndex((p) => p.slug === slug);
   if (index < 0) notFound();
   const post = posts[index];
-  const [lead, ...rest] = post.body;
-  const sections = rest.filter((b) => b.heading);
-  const more = [1, 2].map((n) => posts[(index + n) % posts.length]);
+  const headings = [...post.body.flatMap((b) => (b.kind === "h" ? [b.text] : [])), "Sources and code"];
+  const more = [1, 2].map((n) => summaries[(index + n) % summaries.length]);
 
   return (
     <SiteShell>
-      <section className="fxi-article">
+      <article className="fxi-article">
         <div className="fxi-wrap">
           <div className="fxi-article__hero">
             <div className="fxi-article__left">
@@ -47,43 +39,49 @@ export default async function ArticlePage({ params }: Props) {
                 <PostMeta post={post} />
                 <h1 className="fx-h1 fxi-h1">{post.title}</h1>
               </div>
-              <Author name={post.author} role={post.role} />
+              <p className="fxi-standfirst">{post.excerpt}</p>
             </div>
-            <div className="fxi-article__thumb">
-              <img src={post.img} alt="" />
-            </div>
+            <figure className="fxi-article__thumb">
+              <img src={post.img} alt={post.alt} />
+              <figcaption>{post.caption}</figcaption>
+            </figure>
           </div>
           <div className="fxi-divider fxi-divider--top" />
           <div className="fxi-article__body">
             <div className="fxi-rich">
-              <h5 className="fxi-lead">{lead.text}</h5>
-              {rest.map((b, i) => {
-                const n = sections.indexOf(b);
-                return (
-                  <div key={i} id={b.heading ? anchor(b.heading) : undefined} className="fxi-rich__section">
-                    {b.heading && <h6 className="fxi-h6">{b.heading}</h6>}
-                    <p>{b.text}</p>
-                    {n >= 0 && BODY_IMAGES[n] && (
-                      <figure>
-                        <img src={BODY_IMAGES[n]} alt="" loading="lazy" />
-                      </figure>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {sections.length > 0 && (
-              <nav className="fxi-toc" aria-label="Contents">
-                {sections.map((b) => (
-                  <a key={b.heading} href={`#${anchor(b.heading ?? "")}`} className="fxi-toc__link">
-                    {b.heading}
-                  </a>
+              {post.body.map((b, i) => (
+                <ArticleBlock key={i} block={b} calculator={<RunsCalculator />} />
+              ))}
+              <h2 className="fxi-h6" id={anchor("Sources and code")}>
+                Sources and code
+              </h2>
+              <ul className="fxi-sources">
+                {post.sources.map((s) => (
+                  <li key={s.href}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer">
+                      {s.label}
+                    </a>
+                  </li>
                 ))}
-              </nav>
-            )}
+              </ul>
+              <p>
+                The numbers marked as ours come from Python scripts you can{" "}
+                <a href="/sites/flexilab/research/afterwave-experiments.zip" download>
+                  download and run
+                </a>
+                . This article uses {post.code.join(", ").replace(/, ([^,]*)$/, " and $1")}.
+              </p>
+            </div>
+            <nav className="fxi-toc" aria-label="Contents">
+              {headings.map((h) => (
+                <a key={h} href={`#${anchor(h)}`} className="fxi-toc__link">
+                  {h}
+                </a>
+              ))}
+            </nav>
           </div>
         </div>
-      </section>
+      </article>
       <section className="fxi-more">
         <div className="fxi-wrap">
           <div className="fxi-divider fxi-divider--bottom" />

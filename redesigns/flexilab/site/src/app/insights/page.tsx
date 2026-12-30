@@ -4,13 +4,13 @@ import "@/components/sites/flexilab/pages/insights.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
-import { posts } from "@/components/sites/flexilab/content";
-import { Author, InsightsListing, PostMeta } from "@/components/sites/flexilab/pages/insights";
+import { summaries } from "@/components/sites/flexilab/insights";
+import { InsightsListing, PostMeta } from "@/components/sites/flexilab/pages/insights";
 
 export const metadata: Metadata = { title: "Insights | Afterwave" };
 
 export default function InsightsPage() {
-  const featured = posts[0];
+  const featured = summaries[0];
   return (
     <SiteShell>
       <section className="fxi-hero">
@@ -18,13 +18,13 @@ export default function InsightsPage() {
           <div className="fxi-headline">
             <h1 className="fx-h1 fxi-h1">Insights</h1>
             <p className="fxi-body">
-              Notes on test automation, hardware integration, data acquisition, monitoring and analytics, and testing
-              physical AI.
+              Questions about testing machines, worked through with real data and published research. Every article comes with code you
+              can run yourself.
             </p>
           </div>
           <Link href={`/insights/${featured.slug}`} className="fxi-large">
             <div className="fxi-large__img">
-              <img src={featured.img} alt="" />
+              <img src={featured.img} alt={featured.alt} />
             </div>
             <div className="fxi-large__info">
               <div className="fxi-large__tile">
@@ -33,7 +33,6 @@ export default function InsightsPage() {
               </div>
               <div className="fxi-large__tile">
                 <p className="fxi-body">{featured.excerpt}</p>
-                <Author name={featured.author} role={featured.role} />
               </div>
             </div>
           </Link>
@@ -41,7 +40,7 @@ export default function InsightsPage() {
       </section>
       <section className="fxi-listing">
         <div className="fxi-wrap">
-          <InsightsListing posts={posts} />
+          <InsightsListing posts={summaries.slice(1)} />
         </div>
       </section>
       <CtaSection />

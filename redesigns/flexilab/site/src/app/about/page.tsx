@@ -4,7 +4,8 @@ import "@/components/sites/flexilab/pages/company.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
-import { A, posts } from "@/components/sites/flexilab/content";
+import { A } from "@/components/sites/flexilab/content";
+import { summaries } from "@/components/sites/flexilab/insights";
 import { Reveal } from "@/components/sites/flexilab/interactive";
 import { DotLink, ImageMarquee } from "@/components/sites/flexilab/pages/company";
 
@@ -132,10 +133,10 @@ export default function AboutPage() {
           <DotLink href="/insights">View all insights</DotLink>
         </div>
         <div className="fxc-news__grid">
-          {[posts[2], posts[0]].map((p) => (
+          {summaries.slice(0, 2).map((p) => (
             <Link href={`/insights/${p.slug}`} className="fxc-post" key={p.slug}>
               <div className="fxc-post__img">
-                <img src={p.img} alt="" />
+                <img src={p.img} alt={p.alt} />
               </div>
               <div className="fxc-post__meta">
                 <span className="fx-label">{p.type}</span>

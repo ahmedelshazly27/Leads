@@ -3,10 +3,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useState } from "react";
-import { A, type Post } from "../content";
+import type { PostSummary } from "../insights/types";
 
 /** Red square + TYPE · DATE label used on every insights card (template "cms-info-tile"). */
-export function PostMeta({ post }: { post: Post }) {
+export function PostMeta({ post }: { post: PostSummary }) {
   return (
     <div className="fxi-meta">
       <span className="fxi-meta__type">
@@ -20,11 +20,11 @@ export function PostMeta({ post }: { post: Post }) {
 }
 
 /** Two-column listing card (template "link-cms"). */
-export function PostCard({ post }: { post: Post }) {
+export function PostCard({ post }: { post: PostSummary }) {
   return (
     <Link href={`/insights/${post.slug}`} className="fxi-card">
       <div className="fxi-card__img">
-        <img src={post.img} alt="" loading="lazy" />
+        <img src={post.img} alt={post.alt} loading="lazy" />
       </div>
       <div className="fxi-card__info">
         <PostMeta post={post} />
@@ -37,12 +37,12 @@ export function PostCard({ post }: { post: Post }) {
 
 const TABS = [
   { label: "All", type: null },
-  { label: "Articles", type: "Article" },
-  { label: "Approach", type: "Approach" },
+  { label: "Experiments", type: "Experiment" },
+  { label: "Methods", type: "Method" },
 ] as const;
 
-/** Tabbed listing: All / Articles / Approach (template "tabs-cms"). */
-export function InsightsListing({ posts }: { posts: Post[] }) {
+/** Tabbed listing: All / Experiments / Methods (template "tabs-cms"). */
+export function InsightsListing({ posts }: { posts: PostSummary[] }) {
   const [tab, setTab] = useState(0);
   const type = TABS[tab].type;
   const shown = type ? posts.filter((p) => p.type === type) : posts;
@@ -67,21 +67,6 @@ export function InsightsListing({ posts }: { posts: Post[] }) {
         {shown.map((p) => (
           <PostCard key={p.slug} post={p} />
         ))}
-      </div>
-    </div>
-  );
-}
-
-/** Author pill: portrait + name / role (template "author-cms"). */
-export function Author({ name, role }: { name: string; role: string }) {
-  return (
-    <div className="fxi-author">
-      <div className="fxi-author__img">
-        <img src={`${A}/img/Author-Article.png`} alt="" />
-      </div>
-      <div className="fxi-author__text">
-        <b>{name}</b>
-        <span>— {role}</span>
       </div>
     </div>
   );
