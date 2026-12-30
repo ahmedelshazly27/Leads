@@ -71,7 +71,7 @@ function Bars({ block }: { block: Extract<Block, { kind: "bars" }> }) {
 
 const W = 640;
 const H = 340;
-const M = { l: 46, r: 104, t: 14, b: 52 };
+const M = { l: 46, r: 116, t: 14, b: 52 };
 
 function Lines({ block }: { block: Extract<Block, { kind: "lines" }> }) {
   const { lines, unit, yMax, yMin = 0 } = block;

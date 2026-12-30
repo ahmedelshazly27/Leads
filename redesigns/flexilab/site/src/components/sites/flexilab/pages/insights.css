@@ -727,6 +727,9 @@
   .fxi-lines text {
     font-size: 20px;
   }
+  .fxi-lines .fxi-end {
+    font-size: 17px;
+  }
   .fxi-calc__sliders {
     grid-template-columns: 1fr;
     gap: 16px;
