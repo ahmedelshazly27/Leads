@@ -2,9 +2,8 @@ import "@/components/sites/flexilab/flexilab.css";
 import "@/components/sites/flexilab/pages/company.css";
 import type { Metadata } from "next";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
-import { jobs } from "@/components/sites/flexilab/content";
 import { Reveal } from "@/components/sites/flexilab/interactive";
-import { DotLink, JobCard, OpenApplication, WhyIcon } from "@/components/sites/flexilab/pages/company";
+import { DotLink, OpenRole, WhyIcon } from "@/components/sites/flexilab/pages/company";
 
 export const metadata: Metadata = { title: "Careers | Afterwave" };
 
@@ -23,7 +22,7 @@ export default function CareersPage() {
             <h1 className="fx-h1">Careers at Afterwave</h1>
             <p className="fx-p">Build the software and integrations that engineers use to test complex hardware and physical AI.</p>
           </div>
-          <DotLink href="#positions">View open positions</DotLink>
+          <DotLink href="#open-role">See the open role</DotLink>
         </div>
       </section>
 
@@ -41,14 +40,8 @@ export default function CareersPage() {
         </Reveal>
       </section>
 
-      <section className="fxc-sec fxc-sec--alt" id="positions">
-        <h2 className="fx-h2">Open positions</h2>
-        <div className="fxc-jobs">
-          {jobs.map((j) => (
-            <JobCard job={j} key={j.slug} />
-          ))}
-        </div>
-        <OpenApplication />
+      <section className="fxc-sec fxc-sec--alt" id="open-role">
+        <OpenRole />
       </section>
 
       <section className="fxc-sec fxc-why">

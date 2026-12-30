@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/services/robot-health-monitoring", destination: "/services/machine-health-monitoring", permanent: true },
-      { source: "/careers/robotics-test-engineer", destination: "/careers/test-automation-engineer", permanent: true },
+      // The three job ads are gone; old links land on the open role.
+      { source: "/careers/:slug", destination: "/careers", permanent: false },
     ];
   },
 };

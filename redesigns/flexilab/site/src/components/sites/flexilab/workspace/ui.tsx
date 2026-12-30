@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
+ 
 import type { ReactNode } from "react";
 import { byId, companies, type Co } from "./data";
 

@@ -1,8 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { A, type Job } from "../content";
-import { ArrowIcon } from "../icons";
+import { A } from "../content";
 
 export const CAREERS_MAIL = "mailto:careers@afterwave.org";
 
@@ -34,47 +33,26 @@ export function ImageMarquee() {
   );
 }
 
-/** Careers listing card; flips to the job summary on hover like the template. */
-export function JobCard({ job }: { job: Job }) {
+/** The single open role: no fixed vacancies, only an invitation to say why you fit. */
+export function OpenRole() {
   return (
-    <Link href={`/careers/${job.slug}`} className="fxc-job" aria-label={job.title}>
-      <div className="fxc-job__face fxc-job__front">
-        <div className="fxc-job__top">
-          <span>{job.department}</span>
-          <span className="fxc-mono">{job.posted}</span>
-        </div>
-        <div className="fxc-job__bottom">
-          <div className="fxc-job__info">
-            <div className="fxc-tags">
-              <span className="fxc-tag fxc-mono">{job.type}</span>
-              <span className="fxc-tag fxc-mono">
-                {job.mode}/{job.location}
-              </span>
-            </div>
-            <h3 className="fxc-h5">{job.title}</h3>
-          </div>
-          <span className="fxc-arrowbtn">
-            <ArrowIcon />
-          </span>
-        </div>
+    <div className="fxc-open">
+      <div className="fxc-open__main">
+        <h2 className="fx-h2">Think you&apos;re a fit?</h2>
+        <p className="fx-p">
+          We have no fixed vacancies right now. If this is the work you want to do, tell us what you would take on here.
+        </p>
+        <DotLink href={`${CAREERS_MAIL}?subject=${encodeURIComponent("Open role")}`}>Write to us</DotLink>
       </div>
-      <div className="fxc-job__face fxc-job__back" aria-hidden="true">
-        <span className="fxc-mono fx-mute">Job description</span>
-        <p>{job.summary}</p>
+      <div className="fxc-open__side">
+        <h3>What to send</h3>
+        <ul>
+          <li>Something you built, tested or fixed, and what went wrong along the way</li>
+          <li>The part of our work you would want to own</li>
+          <li>Where you are based and when you could start</li>
+        </ul>
+        <p className="fxc-small">A CV is welcome but not required. Write to careers@afterwave.org.</p>
       </div>
-    </Link>
-  );
-}
-
-/** "Didn't find the one that suits you?" block shared by about + careers. */
-export function OpenApplication() {
-  return (
-    <div className="fxc-more">
-      <div>
-        <p className="fxc-bold">Didn&apos;t find the one that suits you?</p>
-        <p className="fxc-small">Send us your CV - maybe we&apos;ll be looking for someone like you!</p>
-      </div>
-      <DotLink href={`${CAREERS_MAIL}?subject=Open%20application`}>Send message</DotLink>
     </div>
   );
 }

@@ -4,9 +4,9 @@ import "@/components/sites/flexilab/pages/company.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaSection, SiteShell } from "@/components/sites/flexilab/chrome";
-import { A, jobs, posts } from "@/components/sites/flexilab/content";
+import { A, posts } from "@/components/sites/flexilab/content";
 import { Reveal } from "@/components/sites/flexilab/interactive";
-import { DotLink, ImageMarquee, OpenApplication } from "@/components/sites/flexilab/pages/company";
+import { DotLink, ImageMarquee } from "@/components/sites/flexilab/pages/company";
 
 export const metadata: Metadata = { title: "About | Afterwave" };
 
@@ -116,21 +116,8 @@ export default function AboutPage() {
           </h2>
         </Reveal>
         <div className="fxc-teaser__body">
-          <div className="fxc-teaser__top">
-            <span>Open positions</span>
-            <span>[{jobs.length}]</span>
-          </div>
-          <ul className="fxc-roles">
-            {jobs.map((j) => (
-              <li key={j.slug}>
-                <Link href={`/careers/${j.slug}`} className="fxc-role">
-                  {j.title}
-                  <span className="fxc-mono">Location: {j.location}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <OpenApplication />
+          <p className="fxc-h5">We have no fixed vacancies right now, but there is always room for someone who fits.</p>
+          <DotLink href="/careers#open-role">See the open role</DotLink>
         </div>
       </section>
 
