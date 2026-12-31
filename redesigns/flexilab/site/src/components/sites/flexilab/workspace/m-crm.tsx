@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import * as D from "./data";
+import { LeadDrafts } from "./m-drafts";
 import { useOS } from "./store";
 import { AppBadge, Avatar, Card, CoTag, Empty, firstName, Ico, Kpi, Label, Pill, Tabs } from "./ui";
 
-const TABS = ["Pipeline", "Leads", "Organizations", "Proposals & pilots", "Forecast"] as const;
+const TABS = ["Pipeline", "Lead drafts", "Leads", "Organizations", "Proposals & pilots", "Forecast"] as const;
 
 export function gtmActions(deals: D.Deal[], leads: D.Lead[]) {
   const out: { text: string; why: string; deal?: string; co: D.Co }[] = [];
@@ -134,6 +135,8 @@ export function Crm() {
         </>
       )}
 
+      {tab === "Lead drafts" && <LeadDrafts />}
+
       {tab === "Leads" && (
         <Card>
           <table className="fxw-table">
@@ -172,7 +175,7 @@ export function Crm() {
                       aria-label={`Owner for ${l.org}`}
                     >
                       <option value="">Unassigned</option>
-                      {D.founders.map((f) => (
+                      {D.people.filter((f) => f.kind === "founder" || f.id === l.owner).map((f) => (
                         <option key={f.id} value={f.id}>
                           {f.name}
                         </option>

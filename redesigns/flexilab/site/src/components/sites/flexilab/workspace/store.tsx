@@ -172,6 +172,8 @@ export function OSProvider({ children }: { children: ReactNode }) {
         hAssets((db.assets ?? []) as D.AssetItem[]);
         hPos((db.purchaseOrders ?? []) as typeof D.purchaseOrders);
         hAudit(((db.audit ?? []) as D.Audit[]).slice().reverse());
+        // app.afterwave.org/workspace#lead-drafts opens the review list directly.
+        if (window.location.hash === "#lead-drafts") setNav({ view: "crm", focus: "Lead drafts" });
         setReady(true);
       } catch (e) {
         if (!off) {

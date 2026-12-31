@@ -14,7 +14,7 @@ export const COLLECTIONS = [
 export type Collection = (typeof COLLECTIONS)[number];
 export const isCollection = (c: string): c is Collection => (COLLECTIONS as readonly string[]).includes(c);
 
-async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${URL_}/rest/v1${path}`, {
     ...init,
     // New-style secret keys (sb_secret_…) go in the apikey header only; legacy JWT service_role keys also as Bearer.
@@ -28,10 +28,13 @@ async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export type Row = { collection: string; id: string; data: unknown; updated_at?: string };
 export async function loadAll(): Promise<Record<string, unknown[]>> {
-  const rows = await rest<Row[]>("/os_records?select=collection,id,data&order=created_at.asc&limit=10000");
   const out: Record<string, unknown[]> = {};
-  for (const r of rows) (out[r.collection] ??= []).push(r.data);
-  return out;
+  // The API answers with at most 1000 rows at a time. Lead drafts and their settings have their own route.
+  for (let offset = 0; ; offset += 1000) {
+    const rows = await rest<Row[]>(`/os_records?select=collection,id,data&collection=not.in.(leadDrafts,leadConfig)&order=created_at.asc,collection.asc,id.asc&limit=1000&offset=${offset}`);
+    for (const r of rows) (out[r.collection] ??= []).push(r.data);
+    if (rows.length < 1000) return out;
+  }
 }
 
 export type Op = { c: Collection; id: string; data?: unknown; delete?: boolean };
